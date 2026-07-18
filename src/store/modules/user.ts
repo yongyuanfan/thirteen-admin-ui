@@ -85,17 +85,15 @@ const useUserStore = defineStore(
           })
         })
       },
-      // 退出系统
+      // 退出系统（接口失败时仍清理本地登录态，避免过期 token 卡住跳转）
       logOut() {
-        return new Promise<void>((resolve, reject) => {
-          logout().then(() => {
+        return new Promise<void>((resolve) => {
+          logout().catch(() => {}).finally(() => {
             this.token = ''
             this.roles = []
             this.permissions = []
             removeToken()
             resolve()
-          }).catch((error: any) => {
-            reject(error)
           })
         })
       }
