@@ -10,18 +10,22 @@
 
     <div class="right-menu">
       <template v-if="appStore.device !== 'mobile'">
-        <header-search id="header-search" class="right-menu-item hover-effect" />
+        <el-tooltip content="菜单搜索" effect="dark" placement="bottom">
+          <header-search id="header-search" class="right-menu-item hover-effect" />
+        </el-tooltip>
 
-        <screenfull id="screenfull" class="right-menu-item hover-effect" />
+        <el-tooltip :content="isFullscreen ? '退出全屏' : '全屏模式'" effect="dark" placement="bottom">
+          <screenfull id="screenfull" class="right-menu-item hover-effect" />
+        </el-tooltip>
 
-        <el-tooltip content="主题模式" effect="dark" placement="bottom">
+        <el-tooltip :content="settingsStore.isDark ? '亮色模式' : '暗色模式'" effect="dark" placement="bottom">
           <div class="right-menu-item hover-effect" @click="toggleTheme">
             <Icon v-if="settingsStore.isDark" name="sunny" />
             <Icon v-if="!settingsStore.isDark" name="moon" />
           </div>
         </el-tooltip>
 
-        <el-tooltip content="布局大小" effect="dark" placement="bottom">
+        <el-tooltip content="布局尺寸" effect="dark" placement="bottom">
           <size-select id="size-select" class="right-menu-item hover-effect" />
         </el-tooltip>
 
@@ -58,6 +62,7 @@
 
 <script setup lang="ts">
 import { ElMessageBox } from 'element-plus'
+import { useFullscreen } from '@vueuse/core'
 import Breadcrumb from '@/components/Breadcrumb/index.vue'
 import TopNav from './TopNav/index.vue'
 import TopBar from './TopBar/index.vue'
@@ -70,7 +75,7 @@ import useAppStore from '@/store/modules/app'
 import useUserStore from '@/store/modules/user'
 import useLockStore from '@/store/modules/lock'
 import useSettingsStore from '@/store/modules/settings'
-import HeaderNotice from './HeaderNotice'
+import HeaderNotice from './HeaderNotice/index.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -78,6 +83,7 @@ const appStore = useAppStore()
 const userStore = useUserStore()
 const lockStore = useLockStore()
 const settingsStore = useSettingsStore()
+const { isFullscreen } = useFullscreen()
 
 function toggleSideBar(): void {
   appStore.toggleSideBar()
