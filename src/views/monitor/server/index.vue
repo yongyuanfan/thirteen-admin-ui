@@ -44,29 +44,29 @@
                 <tr>
                   <th class="el-table__cell is-leaf"><div class="cell">属性</div></th>
                   <th class="el-table__cell is-leaf"><div class="cell">内存</div></th>
-                  <th class="el-table__cell is-leaf"><div class="cell">JVM</div></th>
+                  <th class="el-table__cell is-leaf"><div class="cell">Go</div></th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td class="el-table__cell is-leaf"><div class="cell">总内存</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="server.mem">{{ server.mem.total }}G</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.total }}M</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.total }}M</div></td>
                 </tr>
                 <tr>
                   <td class="el-table__cell is-leaf"><div class="cell">已用内存</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.mem">{{ server.mem.used}}G</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.used}}M</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.mem">{{ server.mem.used }}G</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.used }}M</div></td>
                 </tr>
                 <tr>
                   <td class="el-table__cell is-leaf"><div class="cell">剩余内存</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="server.mem">{{ server.mem.free }}G</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.free }}M</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.free }}M</div></td>
                 </tr>
                 <tr>
                   <td class="el-table__cell is-leaf"><div class="cell">使用率</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.mem" :class="{'text-danger': server.mem.usage > 80}">{{ server.mem.usage }}%</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm" :class="{'text-danger': server.jvm.usage > 80}">{{ server.jvm.usage }}%</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.mem" :class="{'text-danger': (server.mem.usage ?? 0) > 80}">{{ server.mem.usage }}%</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.go" :class="{'text-danger': (server.go.usage ?? 0) > 80}">{{ server.go.usage }}%</div></td>
                 </tr>
               </tbody>
             </table>
@@ -100,33 +100,43 @@
 
       <el-col :span="24" class="card-box">
         <el-card>
-          <template #header><CoffeeCup style="width: 1em; height: 1em; vertical-align: middle;" /> <span style="vertical-align: middle;">Java虚拟机信息</span></template>
+          <template #header><SetUp style="width: 1em; height: 1em; vertical-align: middle;" /> <span style="vertical-align: middle;">Go 运行时信息</span></template>
           <div class="el-table el-table--enable-row-hover el-table--medium">
             <table cellspacing="0" style="width: 100%;table-layout:fixed;">
               <tbody>
                 <tr>
-                  <td class="el-table__cell is-leaf"><div class="cell">Java名称</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.name }}</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell">Java版本</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.version }}</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">名称</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.name }}</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">Go 版本</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.version }}</div></td>
                 </tr>
                 <tr>
                   <td class="el-table__cell is-leaf"><div class="cell">启动时间</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.startTime }}</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.startTime }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell">运行时长</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.runTime }}</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.runTime }}</div></td>
                 </tr>
                 <tr>
-                  <td colspan="1" class="el-table__cell is-leaf"><div class="cell">安装路径</div></td>
-                  <td colspan="3" class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.home }}</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">Goroutine</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.goroutines }}</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">编译器</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.compiler }}</div></td>
                 </tr>
                 <tr>
-                  <td colspan="1" class="el-table__cell is-leaf"><div class="cell">项目路径</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">GOOS / GOARCH</div></td>
+                  <td colspan="3" class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.goos }} / {{ server.go.goarch }}</div></td>
+                </tr>
+                <tr>
+                  <td class="el-table__cell is-leaf"><div class="cell">GOROOT</div></td>
+                  <td colspan="3" class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.goroot }}</div></td>
+                </tr>
+                <tr>
+                  <td class="el-table__cell is-leaf"><div class="cell">项目路径</div></td>
                   <td colspan="3" class="el-table__cell is-leaf"><div class="cell" v-if="server.sys">{{ server.sys.userDir }}</div></td>
                 </tr>
                 <tr>
-                  <td colspan="1" class="el-table__cell is-leaf"><div class="cell">运行参数</div></td>
-                  <td colspan="3" class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.inputArgs }}</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">启动参数</div></td>
+                  <td colspan="3" class="el-table__cell is-leaf"><div class="cell" v-if="server.go">{{ server.go.cmdLine }}</div></td>
                 </tr>
               </tbody>
             </table>
@@ -158,7 +168,7 @@
                   <td class="el-table__cell is-leaf"><div class="cell">{{ sysFile.total }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell">{{ sysFile.free }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell">{{ sysFile.used }}</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" :class="{'text-danger': sysFile.usage > 80}">{{ sysFile.usage }}%</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" :class="{'text-danger': (sysFile.usage ?? 0) > 80}">{{ sysFile.usage }}%</div></td>
                 </tr>
               </tbody>
             </table>
@@ -171,14 +181,17 @@
 
 <script setup lang="ts">
 import { getServer } from '@/api/monitor/server'
+import type { ServerInfo } from '@/types'
 
-const server = ref<any>([])
-const { proxy } = getCurrentInstance()
+const server = ref<ServerInfo>({})
+const { proxy } = getCurrentInstance()!
 
 function getList() {
   proxy.$modal.loading("正在加载服务监控数据，请稍候！")
   getServer().then(response => {
-    server.value = response.data
+    server.value = response.data ?? {}
+    proxy.$modal.closeLoading()
+  }).catch(() => {
     proxy.$modal.closeLoading()
   })
 }
