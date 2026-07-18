@@ -18,10 +18,7 @@ import directive from './directive' // directive
 import plugins from './plugins' // plugins
 import { download } from '@/utils/request'
 
-// svg图标
-import 'virtual:svg-icons-register'
-import SvgIcon from '@/components/SvgIcon/index.vue'
-import elementIcons from '@/components/SvgIcon/svgicon'
+import Icon from '@/components/Icon/index.vue'
 
 import './permission' // permission control
 
@@ -69,8 +66,7 @@ app.component('Editor', Editor)
 app.use(router)
 app.use(store)
 app.use(plugins)
-app.use(elementIcons)
-app.component('svg-icon', SvgIcon)
+app.component('Icon', Icon)
 
 directive(app)
 

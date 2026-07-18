@@ -8,9 +8,11 @@ export default function createAutoImport() {
       'pinia',
       {
         '@/utils/dict': ['useDict'],
-        '@/utils/thirteen': ['selectDictLabel']
+        '@/utils/thirteen': ['selectDictLabel'],
+        '@/components/Icon/resolve': ['resolveIcon', 'hasIcon']
       }
     ],
+    vueTemplate: true,
     dts: true
   })
 }

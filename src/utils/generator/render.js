@@ -1,5 +1,6 @@
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, resolveComponent } from 'vue'
 import { makeMap } from '@/utils/index'
+import { resolveIcon } from '@/components/Icon/resolve'
 
 const isAttr = makeMap(
   'accept,accept-charset,accesskey,action,align,alt,async,autocomplete,' +
@@ -69,11 +70,10 @@ const componentChild = {
       //   }, () => '只能上传不超过' + conf.fileSize + conf.sizeUnit + '的' + conf.accept + '文件')
       // }
       if (conf['list-type'] === 'picture-card') {
-        return h(resolveComponent('el-icon'), option, () => h(resolveComponent('Plus')))
+        return h(resolveComponent('el-icon'), option, () => h(resolveIcon('plus')))
       } else {
-        // option.size = "small"
         option.type = "primary"
-        option.icon = "Upload"
+        option.icon = resolveIcon('upload')
         return h(resolveComponent('el-button'), option, () => conf.buttonText)
       }
     },
@@ -123,7 +123,10 @@ export default defineComponent({
       })
     }
     Object.keys(confClone).forEach(key => {
-      const val = confClone[key]
+      let val = confClone[key]
+      if ((key === 'prefix-icon' || key === 'suffix-icon' || key === 'icon') && typeof val === 'string' && val) {
+        val = resolveIcon(val)
+      }
       if (dataObject[key]) {
         dataObject[key] = val
       } else if (isAttr(key)) {

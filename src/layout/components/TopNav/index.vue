@@ -7,9 +7,9 @@
   >
     <template v-for="(item, index) in topMenus">
       <el-menu-item :style="{'--theme': theme}" :index="item.path" :key="index" v-if="index < visibleNumber">
-        <svg-icon
+        <Icon
         v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
-        :icon-class="item.meta.icon"/>
+        :name="item.meta.icon"/>
         {{ item.meta.title }}
       </el-menu-item>
     </template>
@@ -22,9 +22,9 @@
           :index="item.path"
           :key="index"
           v-if="index >= visibleNumber">
-        <svg-icon
+        <Icon
           v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
-          :icon-class="item.meta.icon"/>
+          :name="item.meta.icon"/>
         {{ item.meta.title }}
         </el-menu-item>
       </template>
@@ -206,7 +206,7 @@ onMounted(() => {
 }
 
 /* 图标右间距 */
-.topmenu-container .svg-icon {
+.topmenu-container .app-icon {
   margin-right: 4px;
 }
 

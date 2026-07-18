@@ -1,18 +1,33 @@
 <template>
   <div class="icon-dialog">
-    <el-dialog v-model="value" width="980px" :close-on-click-modal="false" :modal-append-to-body="false" @open="onOpen"
-      @close="onClose">
-      <template #header="{ close, titleId, titleClass }">
+    <el-dialog
+      v-model="value"
+      width="980px"
+      :close-on-click-modal="false"
+      :modal-append-to-body="false"
+      @open="onOpen"
+      @close="onClose"
+    >
+      <template #header>
         选择图标
-        <el-input v-model="key" size="small" :style="{ width: '260px' }" placeholder="请输入图标名称" prefix-icon="Search"
-          clearable />
+        <el-input
+          v-model="key"
+          size="small"
+          :style="{ width: '260px' }"
+          placeholder="请输入图标名称"
+          :prefix-icon="resolveIcon('search')"
+          clearable
+        />
       </template>
       <ul class="icon-ul">
-        <li v-for="icon in iconList" :key="icon" :class="active === icon ? 'active-item' : ''" @click="onSelect(icon)">
+        <li
+          v-for="icon in iconList"
+          :key="icon"
+          :class="active === icon ? 'active-item' : ''"
+          @click="onSelect(icon)"
+        >
           <div>
-            <el-icon :size="30">
-              <component :is="icon" />
-            </el-icon>
+            <Icon :name="icon" :size="30" />
             <div>{{ icon }}</div>
           </div>
         </li>
@@ -20,22 +35,20 @@
     </el-dialog>
   </div>
 </template>
+
 <script setup lang="ts">
-import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import menuIcons from '@/components/Icon/menu-icons'
+import { resolveIcon } from '@/components/Icon/resolve'
 
-const iconList = ref<string[]>([])
-const originList: string[] = []
-const key = ref<string>('')
-const active = ref<string>('')
-const emit = defineEmits(['select'])
-const value = defineModel()
-for (const [key] of Object.entries(ElementPlusIconsVue)) {
-  iconList.value.push(key)
-  originList.push(key)
-}
+const iconList = ref<string[]>([...menuIcons])
+const key = ref('')
+const active = ref('')
+const emit = defineEmits<{ select: [icon: string] }>()
+const value = defineModel<boolean>()
 
-function onOpen(): void { }
-function onClose(): void { }
+function onOpen(): void {}
+function onClose(): void {}
+
 function onSelect(icon: string): void {
   active.value = icon
   emit('select', icon)
@@ -46,12 +59,13 @@ function onSelect(icon: string): void {
 
 watch(key, (val: string) => {
   if (val) {
-    iconList.value = originList.filter(name => name.indexOf(val) > -1)
+    iconList.value = menuIcons.filter(name => name.includes(val))
   } else {
-    iconList.value = originList
+    iconList.value = [...menuIcons]
   }
 })
 </script>
+
 <style lang="scss" scoped>
 .icon-ul {
   margin: 0;
@@ -66,7 +80,7 @@ watch(key, (val: string) => {
     width: 16.66%;
     box-sizing: border-box;
     height: 108px;
-    padding: 6px 6px 6px 6px;
+    padding: 6px;
     cursor: pointer;
     overflow: hidden;
     align-items: center;
@@ -78,13 +92,7 @@ watch(key, (val: string) => {
 
     &.active-item {
       background: #e1f3fb;
-      color: #7a6df0
-    }
-
-    i {
-      font-size: 30px;
-      line-height: 50px;
-      margin-bottom: 10px;
+      color: #7a6df0;
     }
   }
 }

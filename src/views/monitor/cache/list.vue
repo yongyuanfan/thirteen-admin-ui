@@ -4,12 +4,12 @@
       <el-col :span="8">
         <el-card style="height: calc(100vh - 125px)">
           <template #header>
-            <Collection style="width: 1em; height: 1em; vertical-align: middle;" /> <span style="vertical-align: middle;">缓存列表</span>
+            <Icon name="layers" style="width: 1em; height: 1em; vertical-align: middle;" /> <span style="vertical-align: middle;">缓存列表</span>
             <el-button
               style="float: right; padding: 3px 0"
               link
               type="primary"
-              icon="Refresh"
+              :icon="resolveIcon('refresh-cw')"
               @click="refreshCacheNames()"
             ></el-button>
           </template>
@@ -45,13 +45,13 @@
               label="操作"
               width="60"
               align="center"
-              class-name="small-padding fixed-width"
+              className="small-padding fixed-width"
             >
               <template #default="scope">
                 <el-button
                   link
                   type="primary"
-                  icon="Delete"
+                  :icon="resolveIcon('trash-2')"
                   @click="handleClearCacheName(scope.row)"
                 ></el-button>
               </template>
@@ -63,12 +63,12 @@
       <el-col :span="8">
         <el-card style="height: calc(100vh - 125px)">
           <template #header>
-            <Key style="width: 1em; height: 1em; vertical-align: middle;" /> <span style="vertical-align: middle;">键名列表</span>
+            <Icon name="key" style="width: 1em; height: 1em; vertical-align: middle;" /> <span style="vertical-align: middle;">键名列表</span>
             <el-button
               style="float: right; padding: 3px 0"
               link
               type="primary"
-              icon="Refresh"
+              :icon="resolveIcon('refresh-cw')"
               @click="refreshCacheKeys()"
             ></el-button>
           </template>
@@ -96,13 +96,13 @@
               label="操作"
               width="60"
               align="center"
-              class-name="small-padding fixed-width"
+              className="small-padding fixed-width"
             >
               <template #default="scope">
                 <el-button
                   link
                   type="primary"
-                  icon="Delete"
+                  :icon="resolveIcon('trash-2')"
                   @click="handleClearCacheKey(scope.row)"
                 ></el-button>
               </template>
@@ -114,12 +114,12 @@
       <el-col :span="8">
         <el-card :bordered="false" style="height: calc(100vh - 125px)">
           <template #header>
-            <Document style="width: 1em; height: 1em; vertical-align: middle;" /> <span style="vertical-align: middle;">缓存内容</span>
+            <Icon name="file-text" /> <span style="vertical-align: middle;">缓存内容</span>
             <el-button
               style="float: right; padding: 3px 0"
               link
               type="primary"
-              icon="Refresh"
+              :icon="resolveIcon('refresh-cw')"
               @click="handleClearCacheAll()"
               >清理全部</el-button
             >

@@ -6,9 +6,7 @@
     </el-tabs>
     <div class="field-box">
       <a class="document-link" target="_blank" :href="documentLink" title="查看组件文档">
-        <el-icon>
-          <Link />
-        </el-icon>
+        <Icon name="link" />
       </a>
       <el-scrollbar class="right-scrollbar">
         <!-- 组件属性 -->
@@ -18,7 +16,7 @@
             <el-select v-model="activeData.tagIcon" placeholder="请选择组件类型" :style="{ width: '100%' }" @change="tagChange">
               <el-option-group v-for="group in tagList" :key="group.label" :label="group.label">
                 <el-option v-for="item in group.options" :key="item.label" :label="item.label" :value="item.tagIcon">
-                  <svg-icon class="node-icon" :icon-class="item.tagIcon" style="margin-right: 10px;" />
+                  <Icon class="node-icon" :name="item.tagIcon" style="margin-right: 10px;" />
                   <span> {{ item.label }}</span>
                 </el-option>
               </el-option-group>
@@ -88,7 +86,7 @@
           <el-form-item v-if="activeData['prefix-icon'] !== undefined" label="前图标">
             <el-input v-model="activeData['prefix-icon']" placeholder="请输入前图标名称">
               <template #append>
-                <el-button icon="Pointer" @click="openIconsDialog('prefix-icon')">
+                <el-button :icon="resolveIcon('mouse-pointer')" @click="openIconsDialog('prefix-icon')">
                   选择
                 </el-button>
               </template>
@@ -97,7 +95,7 @@
           <el-form-item v-if="activeData['suffix-icon'] !== undefined" label="后图标">
             <el-input v-model="activeData['suffix-icon']" placeholder="请输入后图标名称">
               <template #append>
-                <el-button icon="Pointer" @click="openIconsDialog('suffix-icon')">
+                <el-button :icon="resolveIcon('mouse-pointer')" @click="openIconsDialog('suffix-icon')">
                   选择
                 </el-button>
               </template>
@@ -228,15 +226,13 @@
                   <el-input placeholder="选项值" size="small" :value="element.value"
                     @input="setOptionValue(element, $event)" />
                   <div class="close-btn select-line-icon" @click="activeData.options.splice(index, 1)">
-                    <el-icon>
-                      <Remove />
-                    </el-icon>
+                    <Icon name="minus" />
                   </div>
                 </div>
               </template>
             </draggable>
             <div>
-              <el-button icon="CirclePlus" style="margin-left: 8px; margin-top: 10px;" text bg type="primary"
+              <el-button :icon="resolveIcon('circle-plus')" style="margin-left: 8px; margin-top: 10px;" text bg type="primary"
                 @click="addSelectItem">
                 添加选项
               </el-button>
@@ -272,7 +268,7 @@
             <el-tree v-if="activeData.dataType === 'static'" draggable :data="activeData.options" node-key="id"
               :expand-on-click-node="false" :render-content="renderContent" />
             <div v-if="activeData.dataType === 'static'">
-              <el-button icon="CirclePlus" style="margin-left: 0; margin-top: 10px;" type="primary" text bg
+              <el-button :icon="resolveIcon('circle-plus')" style="margin-left: 0; margin-top: 10px;" type="primary" text bg
                 @click="addTreeItem">
                 添加父级
               </el-button>
@@ -386,7 +382,7 @@
             <el-tree :data="[activeData]" :props="layoutTreeProps" node-key="renderKey" default-expand-all draggable>
               <template #default="{ node, data }">
                 <span class="node-label">
-                  <svg-icon class="node-icon" :icon-class="data.tagIcon" style="margin-right: 5px;" />
+                  <Icon class="node-icon" :name="data.tagIcon" style="margin-right: 5px;" />
                   {{ node.label }}
                 </span>
               </template>
@@ -397,9 +393,7 @@
             <el-divider>正则校验</el-divider>
             <div v-for="(item, index) in activeData.regList" :key="index" class="reg-item">
               <span class="close-btn" @click="activeData.regList.splice(index, 1)">
-                <el-icon>
-                  <Close />
-                </el-icon>
+                <Icon name="x" />
               </span>
               <el-form-item label="表达式">
                 <el-input v-model="item.pattern" placeholder="请输入正则" />
@@ -409,7 +403,7 @@
               </el-form-item>
             </div>
             <div>
-              <el-button icon="CirclePlus" style="margin-left: 0; margin-top: 10px;" type="primary" text bg
+              <el-button :icon="resolveIcon('circle-plus')" style="margin-left: 0; margin-top: 10px;" type="primary" text bg
                 @click="addReg">
                 添加规则
               </el-button>

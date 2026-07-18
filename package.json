@@ -12,7 +12,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@element-plus/icons-vue": "2.3.2",
     "@vueup/vue-quill": "1.2.0",
     "@vueuse/core": "14.1.0",
     "axios": "1.13.2",
@@ -30,7 +29,8 @@
     "vue": "3.5.26",
     "vue-cropper": "1.1.1",
     "vue-router": "4.6.4",
-    "vuedraggable": "4.1.0"
+    "vuedraggable": "4.1.0",
+    "lucide-vue-next": "^0.525.0"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
@@ -42,7 +42,6 @@
     "unplugin-vue-setup-extend-plus": "1.0.1",
     "vite": "6.4.1",
     "vite-plugin-compression": "0.5.1",
-    "vite-plugin-svg-icons": "2.0.1",
     "vue-tsc": "2.1.10"
   },
   "overrides": {

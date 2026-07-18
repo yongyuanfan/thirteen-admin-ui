@@ -72,7 +72,7 @@ onMounted(() => {
   margin: 0 10px !important;
 }
 
-.el-sub-menu.is-active .svg-icon, .el-menu-item.is-active .svg-icon + span, .el-sub-menu.is-active .svg-icon + span, .el-sub-menu.is-active .el-sub-menu__title span {
+.el-sub-menu.is-active .app-icon, .el-menu-item.is-active .app-icon + span, .el-sub-menu.is-active .app-icon + span, .el-sub-menu.is-active .el-sub-menu__title span {
   color: v-bind(theme);
 }
 

@@ -7,10 +7,10 @@
         <span class="notice-mark-all" @click="markAllRead">全部已读</span>
       </div>
       <div v-if="noticeLoading" class="notice-loading">
-        <el-icon class="is-loading"><Loading /></el-icon> 加载中...
+        <Icon name="loader-circle"  class="is-loading" /> 加载中...
       </div>
       <div v-else-if="noticeList.length === 0" class="notice-empty">
-        <el-icon style="font-size:24px;display:block;margin-bottom:6px;"><Postcard /></el-icon>
+        <Icon name="mail-open"  style="font-size:24px;display:block;margin-bottom:6px;" />
         暂无公告
       </div>
       <div v-else>
@@ -26,7 +26,7 @@
       <!-- 触发器 -->
       <template #reference>
         <div class="right-menu-item hover-effect notice-trigger" @mouseenter="onNoticeEnter" @mouseleave="onNoticeLeave">
-          <svg-icon icon-class="bell" />
+          <Icon name="bell" />
           <span v-if="unreadCount > 0" class="notice-badge">{{ unreadCount }}</span>
         </div>
       </template>
@@ -113,7 +113,7 @@ function markAllRead(): void {
 .notice-trigger {
   position: relative;
   transform: translateX(-6px);
-  .svg-icon { width: 1.2em; height: 1.2em; vertical-align: -0.2em; }
+  .app-icon { width: 1.2em; height: 1.2em; vertical-align: -0.2em; }
   .notice-badge {
     position: absolute;
     top: 7px;

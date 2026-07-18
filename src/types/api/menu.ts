@@ -24,7 +24,7 @@ export interface RouterVo {
 export interface MetaVo {
   /** 设置该路由在侧边栏和面包屑中展示的名字 */
   title?: string
-  /** 设置该路由的图标，对应路径src/assets/icons/svg */
+  /** 设置该路由的图标（Lucide 名或旧菜单别名） */
   icon?: string
   /** 设置为true，则不会被 <keep-alive>缓存 */
   noCache?: boolean

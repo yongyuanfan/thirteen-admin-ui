@@ -31,8 +31,8 @@
             </el-select>
          </el-form-item>
          <el-form-item>
-            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+            <el-button type="primary" :icon="resolveIcon('search')" @click="handleQuery">搜索</el-button>
+            <el-button :icon="resolveIcon('refresh-cw')" @click="resetQuery">重置</el-button>
          </el-form-item>
       </el-form>
 
@@ -41,7 +41,7 @@
             <el-button
                type="primary"
                plain
-               icon="Plus"
+               :icon="resolveIcon('plus')"
                @click="handleAdd"
                v-hasPermi="['monitor:job:add']"
             >新增</el-button>
@@ -50,7 +50,7 @@
             <el-button
                type="success"
                plain
-               icon="Edit"
+               :icon="resolveIcon('pencil')"
                :disabled="single"
                @click="handleUpdate"
                v-hasPermi="['monitor:job:edit']"
@@ -60,7 +60,7 @@
             <el-button
                type="danger"
                plain
-               icon="Delete"
+               :icon="resolveIcon('trash-2')"
                :disabled="multiple"
                @click="handleDelete"
                v-hasPermi="['monitor:job:remove']"
@@ -70,7 +70,7 @@
             <el-button
                type="warning"
                plain
-               icon="Download"
+               :icon="resolveIcon('download')"
                @click="handleExport"
                v-hasPermi="['monitor:job:export']"
             >导出</el-button>
@@ -79,7 +79,7 @@
             <el-button
                type="info"
                plain
-               icon="Operation"
+               :icon="resolveIcon('settings-2')"
                @click="handleJobLog"
                v-hasPermi="['monitor:job:query']"
             >日志</el-button>
@@ -112,19 +112,19 @@
                ></el-switch>
             </template>
          </el-table-column>
-         <el-table-column label="操作" align="center" width="200" class-name="small-padding fixed-width">
+         <el-table-column label="操作" align="center" width="200" className="small-padding fixed-width">
             <template #default="scope">
                <el-tooltip content="修改" placement="top">
-                  <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['monitor:job:edit']"></el-button>
+                  <el-button link type="primary" :icon="resolveIcon('pencil')" @click="handleUpdate(scope.row)" v-hasPermi="['monitor:job:edit']"></el-button>
                </el-tooltip>
                <el-tooltip content="删除" placement="top">
-                  <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['monitor:job:remove']"></el-button>
+                  <el-button link type="primary" :icon="resolveIcon('trash-2')" @click="handleDelete(scope.row)" v-hasPermi="['monitor:job:remove']"></el-button>
                </el-tooltip>
                <el-tooltip content="执行一次" placement="top">
-                  <el-button link type="primary" icon="CaretRight" @click="handleRun(scope.row)" v-hasPermi="['monitor:job:changeStatus']"></el-button>
+                  <el-button link type="primary" :icon="resolveIcon('play')" @click="handleRun(scope.row)" v-hasPermi="['monitor:job:changeStatus']"></el-button>
                </el-tooltip>
                <el-tooltip content="调度日志" placement="top">
-                  <el-button link type="primary" icon="Operation" @click="handleJobLog(scope.row)" v-hasPermi="['monitor:job:query']"></el-button>
+                  <el-button link type="primary" :icon="resolveIcon('settings-2')" @click="handleJobLog(scope.row)" v-hasPermi="['monitor:job:query']"></el-button>
                </el-tooltip>
             </template>
          </el-table-column>
@@ -172,7 +172,7 @@
                                     <br />参数说明：支持字符串，布尔类型，长整型，浮点型，整型
                                  </div>
                               </template>
-                              <el-icon><question-filled /></el-icon>
+                              <Icon name="question-filled"  />
                            </el-tooltip>
                         </span>
                      </template>

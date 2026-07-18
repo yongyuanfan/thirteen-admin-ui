@@ -17,10 +17,10 @@
       </draggable>
     </el-row>
     <span class="drawing-item-copy" title="复制" @click.stop="copyItem(element)">
-      <el-icon><CopyDocument /></el-icon>
+      <Icon name="copy" />
     </span>
     <span class="drawing-item-delete" title="删除" @click.stop="deleteItem(index)">
-      <el-icon><Delete /></el-icon>
+      <Icon name="trash-2" />
     </span>
   </el-col>
 </template>

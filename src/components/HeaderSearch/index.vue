@@ -1,6 +1,6 @@
 <template>
   <div class="header-search">
-    <svg-icon class-name="search-icon" icon-class="search" @click.stop="click" />
+    <Icon className="search-icon" name="search" @click.stop="click" />
     <el-dialog
       v-model="show"
       width="600"
@@ -14,7 +14,7 @@
         ref="headerSearchSelectRef"
         size="large"
         @input="querySearch"
-        prefix-icon="Search"
+        :prefix-icon="resolveIcon('search')"
         placeholder="菜单搜索，支持标题、URL模糊查询"
         clearable
         @keyup.enter="selectActiveResult"
@@ -42,18 +42,18 @@
               @mouseleave="activeIndex = -1"
             >
               <div class="left">
-                <svg-icon class="menu-icon" :icon-class="item.icon" />
+                <Icon class="menu-icon" :name="item.icon" />
               </div>
               <div class="search-info" @click="change(item)">
                 <div class="menu-title" v-html="highlightText(item.title.join(' / '))"></div>
                 <div class="menu-path" v-html="highlightText(item.path)"></div>
               </div>
-              <svg-icon icon-class="enter" v-show="index === activeIndex" />
+              <Icon name="enter" v-show="index === activeIndex" />
             </div>
           </template>
 
           <div class="empty-state" v-else-if="search && options.length === 0">
-            <el-icon class="empty-icon"><Search /></el-icon>
+            <Icon name="search"  class="empty-icon" />
             <p class="empty-text">未找到 "<strong>{{ search }}</strong>" 相关菜单</p>
             <p class="empty-tip">试试其他关键词或路径</p>
           </div>

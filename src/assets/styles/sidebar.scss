@@ -60,7 +60,7 @@
       overflow: hidden;
     }
 
-    .svg-icon {
+    .app-icon {
       margin-right: 10px !important;
     }
 
@@ -217,7 +217,7 @@
       .el-tooltip {
         padding: 0 !important;
 
-        .svg-icon {
+        .app-icon {
           margin-left: 20px;
         }
       }
@@ -229,7 +229,7 @@
       &>.el-sub-menu__title {
         padding: 0 !important;
 
-        .svg-icon {
+        .app-icon {
           margin-left: 20px;
         }
 
@@ -294,7 +294,7 @@
 // when menu collapsed
 .el-menu--vertical {
   &>.el-menu {
-    .svg-icon {
+    .app-icon {
       margin-right: 16px;
     }
   }

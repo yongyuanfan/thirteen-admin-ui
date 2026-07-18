@@ -21,8 +21,8 @@
             </el-select>
          </el-form-item>
          <el-form-item>
-            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+            <el-button type="primary" :icon="resolveIcon('search')" @click="handleQuery">搜索</el-button>
+            <el-button :icon="resolveIcon('refresh-cw')" @click="resetQuery">重置</el-button>
          </el-form-item>
       </el-form>
 
@@ -31,7 +31,7 @@
             <el-button
                type="primary"
                plain
-               icon="Plus"
+               :icon="resolveIcon('plus')"
                @click="handleAdd"
                v-hasPermi="['system:menu:add']"
             >新增</el-button>
@@ -40,7 +40,7 @@
             <el-button
                type="warning"
                plain
-               icon="Check"
+               :icon="resolveIcon('check')"
                @click="handleSaveSort"
                v-hasPermi="['system:menu:edit']"
             >保存排序</el-button>
@@ -49,7 +49,7 @@
             <el-button 
                type="info"
                plain
-               icon="Sort"
+               :icon="resolveIcon('arrow-up-down')"
                @click="toggleExpandAll"
             >展开/折叠</el-button>
          </el-col>
@@ -66,7 +66,7 @@
       >
          <el-table-column prop="menuName" label="菜单名称" :show-overflow-tooltip="true" width="220">
             <template #default="scope">
-               <svg-icon :icon-class="scope.row.icon" />
+               <Icon :name="scope.row.icon" />
                <span class="ml5">{{ scope.row.menuName }}</span>
             </template>
          </el-table-column>
@@ -91,11 +91,11 @@
                <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
             </template>
          </el-table-column>
-         <el-table-column label="操作" align="center" width="210" class-name="small-padding fixed-width">
+         <el-table-column label="操作" align="center" width="210" className="small-padding fixed-width">
             <template #default="scope">
-               <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:menu:edit']">修改</el-button>
-               <el-button link type="primary" icon="Plus" @click="handleAdd(scope.row)" v-hasPermi="['system:menu:add']">新增</el-button>
-               <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['system:menu:remove']">删除</el-button>
+               <el-button link type="primary" :icon="resolveIcon('pencil')" @click="handleUpdate(scope.row)" v-hasPermi="['system:menu:edit']">修改</el-button>
+               <el-button link type="primary" :icon="resolveIcon('plus')" @click="handleAdd(scope.row)" v-hasPermi="['system:menu:add']">新增</el-button>
+               <el-button link type="primary" :icon="resolveIcon('trash-2')" @click="handleDelete(scope.row)" v-hasPermi="['system:menu:remove']">删除</el-button>
             </template>
          </el-table-column>
       </el-table>
@@ -135,13 +135,13 @@
                         <template #reference>
                            <el-input v-model="form.icon" placeholder="点击选择图标" @blur="showSelectIcon" readonly>
                               <template #prefix>
-                                 <svg-icon
+                                 <Icon
                                     v-if="form.icon"
-                                    :icon-class="form.icon"
+                                    :name="form.icon"
                                     class="el-input__icon"
                                     style="height: 32px;width: 16px;"
                                  />
-                                 <el-icon v-else style="height: 32px;width: 16px;"><search /></el-icon>
+                                 <Icon v-else name="search" style="height: 32px;width: 16px;" />
                               </template>
                            </el-input>
                         </template>
@@ -164,7 +164,7 @@
                      <template #label>
                         <span>
                            <el-tooltip content="默认不填则和路由地址相同：如地址为：`user`，则名称为`User`（注意：因为router会删除名称相同路由，为避免名字的冲突，特殊情况下请自定义，保证唯一性）" placement="top">
-                              <el-icon><question-filled /></el-icon>
+                              <Icon name="question-filled"  />
                            </el-tooltip>
                            路由名称
                         </span>
@@ -177,7 +177,7 @@
                      <template #label>
                         <span>
                            <el-tooltip content="选择是外链则路由地址需要以`http(s)://`开头" placement="top">
-                              <el-icon><question-filled /></el-icon>
+                              <Icon name="question-filled"  />
                            </el-tooltip>是否外链
                         </span>
                      </template>
@@ -192,7 +192,7 @@
                      <template #label>
                         <span>
                            <el-tooltip content="访问的路由地址，如：`user`，如外网地址需内链访问则以`http(s)://`开头" placement="top">
-                              <el-icon><question-filled /></el-icon>
+                              <Icon name="question-filled"  />
                            </el-tooltip>
                            路由地址
                         </span>
@@ -205,7 +205,7 @@
                      <template #label>
                         <span>
                            <el-tooltip content="访问的组件路径，如：`system/user/index`，默认在`views`目录下" placement="top">
-                              <el-icon><question-filled /></el-icon>
+                              <Icon name="question-filled"  />
                            </el-tooltip>
                            组件路径
                         </span>
@@ -219,7 +219,7 @@
                      <template #label>
                         <span>
                            <el-tooltip content="控制器中定义的权限字符，如：@PreAuthorize(`@ss.hasPermi('system:user:list')`)" placement="top">
-                              <el-icon><question-filled /></el-icon>
+                              <Icon name="question-filled"  />
                            </el-tooltip>
                            权限字符
                         </span>
@@ -232,7 +232,7 @@
                      <template #label>
                         <span>
                            <el-tooltip content='访问路由的默认传递参数，如：`{"id": 1, "name": "ry"}`' placement="top">
-                              <el-icon><question-filled /></el-icon>
+                              <Icon name="question-filled"  />
                            </el-tooltip>
                            路由参数
                         </span>
@@ -244,7 +244,7 @@
                      <template #label>
                         <span>
                            <el-tooltip content="选择是则会被`keep-alive`缓存，需要匹配组件的`name`和地址保持一致" placement="top">
-                              <el-icon><question-filled /></el-icon>
+                              <Icon name="question-filled"  />
                            </el-tooltip>
                            是否缓存
                         </span>
@@ -260,7 +260,7 @@
                      <template #label>
                         <span>
                            <el-tooltip content="选择隐藏则路由将不会出现在侧边栏，但仍然可以访问" placement="top">
-                              <el-icon><question-filled /></el-icon>
+                              <Icon name="question-filled"  />
                            </el-tooltip>
                            显示状态
                         </span>
@@ -279,7 +279,7 @@
                      <template #label>
                         <span>
                            <el-tooltip content="选择停用则路由将不会出现在侧边栏，也不能被访问" placement="top">
-                              <el-icon><question-filled /></el-icon>
+                              <Icon name="question-filled"  />
                            </el-tooltip>
                            菜单状态
                         </span>
@@ -307,7 +307,6 @@
 
 <script setup lang="ts" name="Menu">
 import { addMenu, delMenu, getMenu, listMenu, updateMenu, updateMenuSort, } from "@/api/system/menu"
-import SvgIcon from "@/components/SvgIcon/index.vue"
 import IconSelect from "@/components/IconSelect/index.vue"
 import type { SysMenu, MenuQueryParams } from '@/types/api/system/menu'
 

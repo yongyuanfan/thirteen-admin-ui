@@ -6,15 +6,15 @@
           v-model="queryParams.searchValue"
           placeholder="登录名称 / 用户名称"
           clearable
-          :prefix-icon="Search"
+          :prefix-icon="resolveIcon('search')"
           style="width: 220px;"
           @keyup.enter="handleQuery"
           @clear="handleQuery"
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="Search" size="small" @click="handleQuery">搜索</el-button>
-        <el-button icon="Refresh" size="small" @click="resetQuery">重置</el-button>
+        <el-button type="primary" :icon="resolveIcon('search')" size="small" @click="handleQuery">搜索</el-button>
+        <el-button :icon="resolveIcon('refresh-cw')" size="small" @click="resetQuery">重置</el-button>
       </el-form-item>
       <el-form-item style="float: right; margin-right: 0;">
         <span class="read-stat">
@@ -46,8 +46,8 @@
 </template>
 
 <script setup lang="ts" name="ReadUsers">
-import { Search } from "@element-plus/icons-vue"
 import { listNoticeReadUsers } from "@/api/system/notice"
+import { resolveIcon } from '@/components/Icon/resolve'
 import type { NoticeReadUser, NoticeReadUserQueryParams, SysNotice } from "@/types/api/system/notice"
 
 const { proxy } = getCurrentInstance()

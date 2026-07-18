@@ -21,8 +21,8 @@
             />
          </el-form-item>
          <el-form-item>
-            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+            <el-button type="primary" :icon="resolveIcon('search')" @click="handleQuery">搜索</el-button>
+            <el-button :icon="resolveIcon('refresh-cw')" @click="resetQuery">重置</el-button>
          </el-form-item>
       </el-form>
 
@@ -31,7 +31,7 @@
             <el-button
                type="primary"
                plain
-               icon="Plus"
+               :icon="resolveIcon('plus')"
                @click="openSelectUser"
                v-hasPermi="['system:role:add']"
             >添加用户</el-button>
@@ -40,7 +40,7 @@
             <el-button
                type="danger"
                plain
-               icon="CircleClose"
+               :icon="resolveIcon('circle-x')"
                :disabled="multiple"
                @click="cancelAuthUserAll"
                v-hasPermi="['system:role:remove']"
@@ -50,7 +50,7 @@
             <el-button 
                type="warning" 
                plain 
-               icon="Close"
+               :icon="resolveIcon('x')"
                @click="handleClose"
             >关闭</el-button>
          </el-col>
@@ -73,9 +73,9 @@
                <span>{{ parseTime(scope.row.createdAt) }}</span>
             </template>
          </el-table-column>
-         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+         <el-table-column label="操作" align="center" className="small-padding fixed-width">
             <template #default="scope">
-               <el-button link type="primary" icon="CircleClose" @click="cancelAuthUser(scope.row)" v-hasPermi="['system:role:remove']">取消授权</el-button>
+               <el-button link type="primary" :icon="resolveIcon('circle-x')" @click="cancelAuthUser(scope.row)" v-hasPermi="['system:role:remove']">取消授权</el-button>
             </template>
          </el-table-column>
       </el-table>

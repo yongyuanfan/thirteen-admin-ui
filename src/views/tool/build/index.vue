@@ -9,7 +9,7 @@
       <el-scrollbar class="left-scrollbar">
         <div class="components-list">
           <div class="components-title">
-            <svg-icon icon-class="component" />输入型组件
+            <Icon name="component" />输入型组件
           </div>
           <draggable class="components-draggable" :list="inputComponents"
             :group="{ name: 'componentsGroup', pull: 'clone', put: false }" :clone="cloneComponent"
@@ -17,14 +17,14 @@
             <template #item="{ element, index }">
               <div :key="index" class="components-item" @click="addComponent(element)">
                 <div class="components-body">
-                  <svg-icon :icon-class="element.tagIcon" />
+                  <Icon :name="element.tagIcon" />
                   {{ element.label }}
                 </div>
               </div>
             </template>
           </draggable>
           <div class="components-title">
-            <svg-icon icon-class="component" />选择型组件
+            <Icon name="component" />选择型组件
           </div>
           <draggable class="components-draggable" :list="selectComponents"
             :group="{ name: 'componentsGroup', pull: 'clone', put: false }" :clone="cloneComponent"
@@ -32,14 +32,14 @@
             <template #item="{ element, index }">
               <div :key="index" class="components-item" @click="addComponent(element)">
                 <div class="components-body">
-                  <svg-icon :icon-class="element.tagIcon" />
+                  <Icon :name="element.tagIcon" />
                   {{ element.label }}
                 </div>
               </div>
             </template>
           </draggable>
           <div class="components-title">
-            <svg-icon icon-class="component" /> 布局型组件
+            <Icon name="component" /> 布局型组件
           </div>
           <draggable class="components-draggable" :list="layoutComponents"
             :group="{ name: 'componentsGroup', pull: 'clone', put: false }" :clone="cloneComponent"
@@ -47,7 +47,7 @@
             <template #item="{ element, index }">
               <div :key="index" class="components-item" @click="addComponent(element)">
                 <div class="components-body">
-                  <svg-icon :icon-class="element.tagIcon" />
+                  <Icon :name="element.tagIcon" />
                   {{ element.label }}
                 </div>
               </div>
@@ -58,13 +58,13 @@
     </div>
     <div class="center-board">
       <div class="action-bar">
-        <el-button icon="Download" type="primary" text @click="download">
+        <el-button :icon="resolveIcon('download')" type="primary" text @click="download">
           导出vue文件
         </el-button>
-        <el-button class="copy-btn-main" icon="DocumentCopy" type="primary" text @click="copy">
+        <el-button class="copy-btn-main" :icon="resolveIcon('copy')" type="primary" text @click="copy">
           复制代码
         </el-button>
-        <el-button class="delete-btn" icon="Delete" text @click="empty" type="danger">
+        <el-button class="delete-btn" :icon="resolveIcon('trash-2')" text @click="empty" type="danger">
           清空
         </el-button>
       </div>
@@ -383,7 +383,7 @@ $lighterBlue: #409EFF;
             // color: #222;
             margin: 6px 2px;
 
-            .svg-icon {
+            .app-icon {
               // color: #666;
               font-size: 18px;
               margin-right: 5px;
@@ -407,7 +407,7 @@ $lighterBlue: #409EFF;
                 border: 1px dashed var(--el-border-color-extra-light);
                 border-radius: 3px;
 
-                .svg-icon {
+                .app-icon {
                   // color: #777;
                   font-size: 15px;
                   margin-right: 5px;
@@ -417,7 +417,7 @@ $lighterBlue: #409EFF;
                   border: 1px dashed #787be8;
                   color: #787be8;
 
-                  .svg-icon {
+                  .app-icon {
                     color: #787be8;
                   }
                 }

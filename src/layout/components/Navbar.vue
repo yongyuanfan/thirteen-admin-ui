@@ -16,8 +16,8 @@
 
         <el-tooltip content="主题模式" effect="dark" placement="bottom">
           <div class="right-menu-item hover-effect theme-switch-wrapper" @click="toggleTheme">
-            <svg-icon v-if="settingsStore.isDark" icon-class="sunny" />
-            <svg-icon v-if="!settingsStore.isDark" icon-class="moon" />
+            <Icon v-if="settingsStore.isDark" name="sunny" />
+            <Icon v-if="!settingsStore.isDark" name="moon" />
           </div>
         </el-tooltip>
 
