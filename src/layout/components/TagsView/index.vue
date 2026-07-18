@@ -1,5 +1,5 @@
 <template>
-  <div id="tags-view-container" class="tags-view-container" :class="{ 'tags-view-container--chrome': tagsViewStyle === 'chrome' }">
+  <div id="tags-view-container" class="tags-view-container" :class="'tags-view-container--' + tagsViewStyle">
     <!-- 左切换箭头 -->
     <span class="tags-nav-btn tags-nav-btn--left" :class="{ disabled: !canScrollLeft }" @click="scrollLeft">
       <el-icon><arrow-left /></el-icon>
@@ -444,7 +444,7 @@ $tags-bar-height: 34px;
     }
   }
 
-  &:not(.tags-view-container--chrome) .tags-view-wrapper .tags-view-item.active {
+  &.tags-view-container--card .tags-view-wrapper .tags-view-item.active {
     background-color: #42b983;
     color: #fff;
     border-color: #42b983;
@@ -461,8 +461,54 @@ $tags-bar-height: 34px;
     }
   }
 
-  &:not(.tags-view-container--chrome) .tags-view-wrapper .tags-view-item.active.has-icon::before {
+  &.tags-view-container--card .tags-view-wrapper .tags-view-item.active.has-icon::before {
     content: none !important;
+  }
+
+  &.tags-view-container--concise {
+    .tags-view-wrapper .tags-view-item {
+      height: $tags-bar-height;
+      line-height: $tags-bar-height;
+      margin: 0;
+      padding: 0 14px;
+      padding-top: 0 !important;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--tags-item-text, #495060);
+      box-shadow: none;
+
+      &:first-of-type {
+        margin-left: 4px;
+      }
+
+      &:last-of-type {
+        margin-right: 10px;
+      }
+
+      &:hover:not(.active) {
+        color: var(--el-color-primary);
+        background: var(--el-color-primary-light-9, rgba(64, 158, 255, 0.08));
+      }
+
+      &.active {
+        color: var(--el-color-primary);
+        background: var(--el-color-primary-light-9, rgba(64, 158, 255, 0.1));
+        border: none;
+        border-bottom: 2px solid var(--el-color-primary);
+        font-weight: 500;
+
+        &::before,
+        &::after {
+          content: none !important;
+          display: none !important;
+        }
+
+        .tags-close-btn {
+          color: var(--el-color-primary);
+        }
+      }
+    }
   }
 
   .tags-action-dropdown {

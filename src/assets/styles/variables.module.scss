@@ -224,7 +224,7 @@ html.dark {
         }
       }
     }
-    &:not(.tags-view-container--chrome) .tags-view-wrapper .tags-view-item.active {
+    &.tags-view-container--card .tags-view-wrapper .tags-view-item.active {
       background-color: var(--tags-card-active-bg) !important;
       border-color: var(--tags-card-active-border) !important;
       color: var(--current-color, #409eff) !important;
@@ -232,6 +232,26 @@ html.dark {
 
       &::before {
         background: var(--current-color, #409eff) !important;
+      }
+    }
+
+    &.tags-view-container--concise .tags-view-wrapper .tags-view-item {
+      &:hover:not(.active) {
+        background: color-mix(in srgb, var(--el-color-primary) 16%, transparent) !important;
+        color: var(--el-color-primary);
+      }
+
+      &.active {
+        color: var(--el-color-primary) !important;
+        background: color-mix(in srgb, var(--el-color-primary) 22%, var(--el-bg-color) 78%) !important;
+        border-bottom-color: var(--el-color-primary) !important;
+        box-shadow: none !important;
+
+        &::before,
+        &::after {
+          content: none !important;
+          display: none !important;
+        }
       }
     }
   }

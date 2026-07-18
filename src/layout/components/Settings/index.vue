@@ -80,10 +80,11 @@
     <div class="drawer-item">
       <span>标签页样式</span>
       <span class="comp-style">
-        <el-radio-group v-model="settingsStore.tagsViewStyle" :disabled="!settingsStore.tagsView" size="small">
-          <el-radio-button label="card">卡片</el-radio-button>
-          <el-radio-button label="chrome">谷歌</el-radio-button>
-        </el-radio-group>
+        <el-select v-model="settingsStore.tagsViewStyle" :disabled="!settingsStore.tagsView" size="small" style="width: 110px">
+          <el-option label="卡片" value="card" />
+          <el-option label="谷歌" value="chrome" />
+          <el-option label="简洁" value="concise" />
+        </el-select>
       </span>
     </div>
 

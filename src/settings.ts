@@ -35,7 +35,7 @@ export default {
   tagsIcon: false,
 
   /**
-   * 标签页样式：card 卡片（默认）、chrome 谷歌浏览器风格
+   * 标签页样式：card 卡片（默认）、chrome 谷歌、concise 简洁
    */
   tagsViewStyle: 'card',
 
