@@ -1,7 +1,6 @@
 /**
-* v-copyText 复制文本内容
-* Copyright (c) 2022 ruoyi
-*/
+ * v-copyText 复制文本内容
+ */
 export default {
   beforeMount(el: HTMLElement, { value, arg }: DirectiveBinding) {
     if (arg === "callback") {
