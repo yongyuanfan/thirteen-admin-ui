@@ -263,7 +263,7 @@ async function toggleTheme(event?: MouseEvent): Promise<void> {
           width: 30px;
           height: 30px;
           margin-right: 8px;
-          border-radius: 50%;
+          border-radius: 15%;
         }
 
         .user-nickname {
