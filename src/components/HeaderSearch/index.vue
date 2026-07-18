@@ -1,6 +1,6 @@
 <template>
-  <div class="header-search">
-    <Icon className="search-icon" name="search" @click.stop="click" />
+  <div class="header-search" @click.stop="click">
+    <Icon className="search-icon" name="search" />
     <el-dialog
       v-model="show"
       width="600"
@@ -261,11 +261,9 @@ watch(searchPool, (list: SearchItem[]) => {
 }
 
 .header-search {
-  .search-icon {
-    cursor: pointer;
-    font-size: 18px;
-    vertical-align: middle;
-  }
+  display: flex;
+  align-items: center;
+  height: 100%;
 }
 
 .result-count {

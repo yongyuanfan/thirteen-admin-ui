@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <Icon :name="isFullscreen ? 'exit-fullscreen' : 'fullscreen'" @click="toggle" />
+  <div class="screenfull" @click="toggle">
+    <Icon :name="isFullscreen ? 'exit-fullscreen' : 'fullscreen'" />
   </div>
 </template>
 
@@ -11,12 +11,9 @@ const { isFullscreen, toggle } = useFullscreen()
 </script>
 
 <style lang='scss' scoped>
-.screenfull-svg {
-  display: inline-block;
-  cursor: pointer;
-  fill: #5a5e66;
-  width: 20px;
-  height: 20px;
-  vertical-align: 10px;
+.screenfull {
+  display: flex;
+  align-items: center;
+  height: 100%;
 }
 </style>

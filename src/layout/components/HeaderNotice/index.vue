@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <el-popover ref="noticePopover" placement="bottom-end" :width="320" trigger="manual" v-model:visible="noticeVisible" popper-class="notice-popover">
+  <div class="header-notice">
+    <el-popover placement="bottom-end" :width="320" trigger="click" popper-class="notice-popover">
       <!-- 弹出内容 -->
       <div class="notice-header">
         <span class="notice-title">通知公告</span>
@@ -23,9 +23,9 @@
         </div>
       </div>
 
-      <!-- 触发器 -->
+      <!-- 触发器：铺满 right-menu-item（含 padding） -->
       <template #reference>
-        <div class="right-menu-item hover-effect notice-trigger" @mouseenter="onNoticeEnter" @mouseleave="onNoticeLeave">
+        <div class="notice-trigger">
           <Icon name="bell" />
           <span v-if="unreadCount > 0" class="notice-badge">{{ unreadCount }}</span>
         </div>
@@ -42,17 +42,10 @@ import NoticeDetailView from './DetailView.vue'
 import { listNoticeTop, markNoticeRead, markNoticeReadAll } from '@/api/system/notice'
 import type { SysNotice } from '@/types/api/system/notice'
 
-interface PopperElement extends HTMLElement {
-  _noticeBound?: boolean
-}
-
-const noticePopover = ref<InstanceType<typeof import('element-plus')['ElPopover']> | null>(null)
 const noticeList = ref<SysNotice[]>([])
 const unreadCount = ref<number>(0)
 const noticeLoading = ref<boolean>(false)
-const noticeVisible = ref<boolean>(false)
-const noticeLeaveTimer = ref<ReturnType<typeof setTimeout> | null>(null)
-  const { proxy } = getCurrentInstance()
+const { proxy } = getCurrentInstance()
 
 // 加载顶部公告列表
 function loadNoticeTop(): void {
@@ -66,27 +59,6 @@ function loadNoticeTop(): void {
 }
 
 onMounted(() => loadNoticeTop())
-
-// 鼠标移入铃铛区域
-function onNoticeEnter(): void {
-  clearTimeout(noticeLeaveTimer.value ?? undefined)
-  noticeVisible.value = true
-  nextTick(() => {
-    const popper = (noticePopover.value as any)?.popperRef?.contentRef as PopperElement | undefined
-    if (popper && !popper._noticeBound) {
-      popper._noticeBound = true
-      popper.addEventListener('mouseenter', () => clearTimeout(noticeLeaveTimer.value ?? undefined))
-      popper.addEventListener('mouseleave', () => {
-        noticeLeaveTimer.value = setTimeout(() => { noticeVisible.value = false }, 100)
-      })
-    }
-  })
-}
-
-// 鼠标离开铃铛区域
-function onNoticeLeave(): void {
-  noticeLeaveTimer.value = setTimeout(() => { noticeVisible.value = false }, 150)
-}
 
 // 预览公告详情
 function previewNotice(item: SysNotice): void {
@@ -110,14 +82,24 @@ function markAllRead(): void {
 </script>
 
 <style lang="scss" scoped>
+.header-notice {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
 .notice-trigger {
   position: relative;
-  transform: translateX(-6px);
-  .app-icon { width: 1.2em; height: 1.2em; vertical-align: -0.2em; }
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0 -8px;
+  padding: 0 8px;
+
   .notice-badge {
     position: absolute;
-    top: 7px;
-    right: -3px;
+    top: 8px;
+    right: 2px;
     background: #f56c6c;
     color: #fff;
     border-radius: 10px;

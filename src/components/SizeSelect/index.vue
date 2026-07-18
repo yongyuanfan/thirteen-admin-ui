@@ -1,18 +1,16 @@
 <template>
-  <div>
-    <el-dropdown trigger="click" @command="handleSetSize">
-      <div class="size-icon--style">
-        <Icon className="size-icon" name="scaling" />
-      </div>
-      <template #dropdown>
-        <el-dropdown-menu>
-          <el-dropdown-item v-for="item of sizeOptions" :key="item.value" :disabled="size === item.value" :command="item.value">
-            {{ item.label }}
-          </el-dropdown-item>
-        </el-dropdown-menu>
-      </template>
-    </el-dropdown>
-  </div>
+  <el-dropdown class="size-select" trigger="click" @command="handleSetSize">
+    <div class="size-icon--style">
+      <Icon className="size-icon" name="scaling" />
+    </div>
+    <template #dropdown>
+      <el-dropdown-menu>
+        <el-dropdown-item v-for="item of sizeOptions" :key="item.value" :disabled="size === item.value" :command="item.value">
+          {{ item.label }}
+        </el-dropdown-item>
+      </el-dropdown-menu>
+    </template>
+  </el-dropdown>
 </template>
 
 <script setup lang="ts">
@@ -42,9 +40,17 @@ function handleSetSize(size: 'large' | 'default' | 'small'): void {
 </script>
 
 <style lang='scss' scoped>
+.size-select {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
 .size-icon--style {
-  font-size: 18px;
-  line-height: 50px;
-  padding-right: 7px;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0 -8px;
+  padding: 0 8px;
 }
 </style>
