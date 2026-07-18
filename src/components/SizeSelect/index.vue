@@ -2,7 +2,7 @@
   <div>
     <el-dropdown trigger="click" @command="handleSetSize">
       <div class="size-icon--style">
-        <Icon className="size-icon" name="size" />
+        <Icon className="size-icon" name="scaling" />
       </div>
       <template #dropdown>
         <el-dropdown-menu>

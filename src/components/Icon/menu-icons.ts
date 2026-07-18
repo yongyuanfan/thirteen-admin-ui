@@ -93,6 +93,7 @@ const menuIcons: string[] = [
   'refresh-ccw',
   'refresh-cw',
   'rows-3',
+  'scaling',
   'scroll-text',
   'search',
   'server',

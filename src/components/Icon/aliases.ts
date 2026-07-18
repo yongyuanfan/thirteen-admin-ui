@@ -70,7 +70,7 @@ const aliases: Record<string, string> = {
   select: 'list-filter',
   server: 'server',
   shopping: 'shopping-cart',
-  size: 'a-large-small',
+  size: 'scaling',
   skill: 'sparkles',
   slider: 'sliders-horizontal',
   star: 'star',
