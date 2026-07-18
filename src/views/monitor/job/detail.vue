@@ -29,7 +29,7 @@
           </el-row>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">记录时间</span><span class="detail-value">{{ logForm.createTime }}</span></div>
+              <div class="detail-item"><span class="detail-label">记录时间</span><span class="detail-value">{{ logForm.startTime }}</span></div>
             </el-col>
             <el-col :span="12" v-if="logForm.status == 0 && logForm.startTime && logForm.endTime">
               <div class="detail-item"><span class="detail-label">执行耗时</span><span class="detail-value">{{ costTime }} 毫秒</span></div>
@@ -154,18 +154,18 @@
           </div>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">创建人</span><span class="detail-value">{{ jobForm.createBy || '-' }}</span></div>
+              <div class="detail-item"><span class="detail-label">创建人</span><span class="detail-value">{{ jobForm.createdBy || '-' }}</span></div>
             </el-col>
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">创建时间</span><span class="detail-value">{{ jobForm.createTime }}</span></div>
+              <div class="detail-item"><span class="detail-label">创建时间</span><span class="detail-value">{{ jobForm.createdAt }}</span></div>
             </el-col>
           </el-row>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">更新人</span><span class="detail-value">{{ jobForm.updateBy || '-' }}</span></div>
+              <div class="detail-item"><span class="detail-label">更新人</span><span class="detail-value">{{ jobForm.updatedBy || '-' }}</span></div>
             </el-col>
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">更新时间</span><span class="detail-value">{{ jobForm.updateTime || '-' }}</span></div>
+              <div class="detail-item"><span class="detail-label">更新时间</span><span class="detail-value">{{ jobForm.updatedAt || '-' }}</span></div>
             </el-col>
           </el-row>
           <el-row class="detail-row" v-if="jobForm.remark">

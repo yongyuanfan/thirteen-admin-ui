@@ -23,11 +23,11 @@
         <div class="notice-meta">
           <span class="meta-item">
             <el-icon><User /></el-icon>
-            <span>{{ detail.createBy || '—' }}</span>
+            <span>{{ detail.createdBy || '—' }}</span>
           </span>
           <span class="meta-item">
             <el-icon><Clock /></el-icon>
-            <span>{{ detail.createTime || '—' }}</span>
+            <span>{{ detail.createdAt || '—' }}</span>
           </span>
           <span class="meta-item">
             <span :class="['status-dot', isStatusNormal ? 'status-ok' : 'status-off']"></span>

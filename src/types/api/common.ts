@@ -39,13 +39,13 @@ export interface BaseEntity {
   /** 搜索值 */
   searchValue?: string
   /** 创建者 */
-  createBy?: string
+  createdBy?: string
   /** 创建时间 */
-  createTime?: string
+  createdAt?: string
   /** 更新者 */
-  updateBy?: string
+  updatedBy?: string
   /** 更新时间 */
-  updateTime?: string
+  updatedAt?: string
   /** 备注 */
   remark?: string
   /** 请求参数 */

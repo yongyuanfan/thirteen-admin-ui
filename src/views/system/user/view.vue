@@ -75,13 +75,13 @@
         <el-col :span="12">
           <div class="info-item">
             <label class="info-label">创建者：</label>
-            <span class="info-value plaintext">{{ info.createBy }}</span>
+            <span class="info-value plaintext">{{ info.createdBy }}</span>
           </div>
         </el-col>
         <el-col :span="12">
           <div class="info-item">
             <label class="info-label">创建时间：</label>
-            <span class="info-value plaintext">{{ info.createTime }}</span>
+            <span class="info-value plaintext">{{ info.createdAt }}</span>
           </div>
         </el-col>
       </el-row>
@@ -89,13 +89,13 @@
         <el-col :span="12">
           <div class="info-item">
             <label class="info-label">更新者：</label>
-            <span class="info-value plaintext">{{ info.updateBy }}</span>
+            <span class="info-value plaintext">{{ info.updatedBy }}</span>
           </div>
         </el-col>
         <el-col :span="12">
           <div class="info-item">
             <label class="info-label">更新时间：</label>
-            <span class="info-value plaintext">{{ info.updateTime }}</span>
+            <span class="info-value plaintext">{{ info.updatedAt }}</span>
           </div>
         </el-col>
       </el-row>

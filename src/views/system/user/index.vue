@@ -64,9 +64,9 @@
               ></el-switch>
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns.createTime.visible" width="160">
+          <el-table-column label="创建时间" align="center" prop="createdAt" v-if="columns.createdAt.visible" width="160">
             <template #default="scope">
-              <span>{{ parseTime(scope.row.createTime) }}</span>
+              <span>{{ parseTime(scope.row.createdAt) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
@@ -222,7 +222,7 @@ const columns = ref<Record<string, TableShowColumns>>({
   deptName: { label: '部门', visible: true },
   phonenumber: { label: '手机号码', visible: true },
   status: { label: '状态', visible: true },
-  createTime: { label: '创建时间', visible: true }
+  createdAt: { label: '创建时间', visible: true }
 })
 
 const data = reactive({

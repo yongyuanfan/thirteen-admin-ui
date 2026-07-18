@@ -5,7 +5,7 @@ export interface NoticeQueryParams extends PageDomain  {
   /** 公告标题 */
   noticeTitle?: string;
   /** 操作人员 */
-  createBy?: string;
+  createdBy?: string;
   /** 公告类型 */
   noticeType?: string;
 }
