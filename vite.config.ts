@@ -2,7 +2,8 @@ import { defineConfig, loadEnv } from 'vite'
 import path from 'path'
 import createVitePlugins from './vite/plugins'
 
-const baseUrl = 'http://localhost:8080' // 后端接口
+// 本地开发代理到 thirteen-admin（默认 config/settings.local.yml → :8080）
+const thirteenAdminUrl = 'http://localhost:8080'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode, command }) => {
@@ -42,20 +43,20 @@ export default defineConfig(({ mode, command }) => {
     },
     // vite 相关配置
     server: {
-      port: 80,
+      port: 9527,
       host: true,
       open: true,
       proxy: {
-        // https://cn.vitejs.dev/config/#server-proxy
+        // VITE_APP_BASE_API=/dev-api → thirteen-admin 根路径（/login、/system/* 等）
         '/dev-api': {
-          target: baseUrl,
+          target: thirteenAdminUrl,
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
         },
-         // springdoc proxy
-         '^/v3/api-docs/(.*)': {
-          target: baseUrl,
-          changeOrigin: true,
+        // 头像/上传文件（后端 Static /profile）
+        '/profile': {
+          target: thirteenAdminUrl,
+          changeOrigin: true
         }
       }
     },
