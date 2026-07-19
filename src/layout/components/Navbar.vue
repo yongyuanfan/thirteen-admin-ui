@@ -34,6 +34,12 @@
         </el-tooltip>
       </template>
 
+      <el-tooltip v-if="settingsStore.showSettings" content="布局设置" effect="dark" placement="bottom">
+        <div class="right-menu-item hover-effect" @click="setLayout">
+          <Icon name="settings-2" />
+        </div>
+      </el-tooltip>
+
       <el-dropdown @command="handleCommand" class="avatar-container right-menu-item hover-effect" trigger="click">
         <div class="avatar-wrapper">
           <img :src="userStore.avatar" class="user-avatar" />
@@ -44,9 +50,6 @@
             <router-link to="/user/profile">
               <el-dropdown-item>个人中心</el-dropdown-item>
             </router-link>
-            <el-dropdown-item command="setLayout" v-if="settingsStore.showSettings">
-                <span>布局设置</span>
-            </el-dropdown-item>
             <el-dropdown-item command="lockScreen">
                 <span>锁定屏幕</span>
             </el-dropdown-item>
@@ -91,9 +94,6 @@ function toggleSideBar(): void {
 
 function handleCommand(command: string): void {
   switch (command) {
-    case "setLayout":
-      setLayout()
-      break
     case "lockScreen":
       lockScreen()
       break
