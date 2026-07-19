@@ -57,6 +57,17 @@
     <h3 class="drawer-title">系统布局配置</h3>
 
     <div class="drawer-item">
+      <span>布局尺寸</span>
+      <span class="comp-style">
+        <el-select v-model="layoutSize" size="small" style="width: 110px">
+          <el-option label="较大" value="large" />
+          <el-option label="默认" value="default" />
+          <el-option label="稍小" value="small" />
+        </el-select>
+      </span>
+    </div>
+
+    <div class="drawer-item">
       <span>开启页签</span>
       <span class="comp-style">
         <el-switch v-model="settingsStore.tagsView" class="drawer-switch" />
@@ -139,6 +150,7 @@ const navType = ref<number>(settingsStore.navType)
 const theme = ref<string>(settingsStore.theme)
 const sideTheme = ref<string>(settingsStore.sideTheme)
 const tagsViewPersist = ref(settingsStore.tagsViewPersist)
+const layoutSize = ref<string>(appStore.size)
 const storeSettings = computed(() => settingsStore)
 const predefineColors = ref<string[]>(["#409EFF", "#ff4500", "#ff8c00", "#ffd700", "#90ee90", "#00ced1", "#1e90ff", "#c71585"])
 
@@ -191,6 +203,10 @@ function saveSetting(): void {
   if (!tagsViewPersist.value) {
     proxy.$cache.local.remove('tags-view-visited')
   }
+  const sizeChanged = layoutSize.value !== appStore.size
+  if (sizeChanged) {
+    appStore.setSize(layoutSize.value)
+  }
   const layoutSetting = {
     "navType": storeSettings.value.navType,
     "tagsView": storeSettings.value.tagsView,
@@ -205,19 +221,27 @@ function saveSetting(): void {
     "theme": storeSettings.value.theme
   }
   localStorage.setItem("layout-setting", JSON.stringify(layoutSetting))
-  setTimeout(proxy.$modal.closeLoading(), 1000)
+  if (sizeChanged) {
+    setTimeout(() => {
+      window.location.reload()
+    }, 1000)
+  } else {
+    setTimeout(proxy.$modal.closeLoading(), 1000)
+  }
 }
 
 function resetSetting(): void {
   proxy.$cache.local.remove('tags-view-visited')
   proxy.$modal.loading("正在清除设置缓存并刷新，请稍候...")
   localStorage.removeItem("layout-setting")
+  appStore.setSize('default')
   setTimeout(() => {
     window.location.reload()
   }, 1000)
 }
 
 function openSetting(): void {
+  layoutSize.value = appStore.size
   showSettings.value = true
 }
 
