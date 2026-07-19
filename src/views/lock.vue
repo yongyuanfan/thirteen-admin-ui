@@ -38,7 +38,7 @@ import { useRouter } from 'vue-router'
 import useUserStore from '@/store/modules/user'
 import useLockStore from '@/store/modules/lock'
 import { unlockScreen } from '@/api/login'
-import defAva from '@/assets/images/profile.jpg'
+import defAva from '@/assets/logo/logo.png'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -53,9 +53,18 @@ const currentDate = ref<string>('')
 const passwordInput = ref<HTMLInputElement | null>(null)
 const particleCanvas = ref<HTMLCanvasElement | null>(null)
 
-let timer: any = null
-let animationId: any  = null
-let particles: any = []
+interface Particle {
+  x: number
+  y: number
+  r: number
+  dx: number
+  dy: number
+  alpha: number
+}
+
+let timer: ReturnType<typeof setInterval> | null = null
+let animationId: number | null = null
+let particles: Particle[] = []
 
 const onAvatarError = (e: Event) => {
   (e.target as HTMLImageElement).src = defAva
@@ -166,8 +175,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  clearInterval(timer)
-  cancelAnimationFrame(animationId)
+  if (timer !== null) clearInterval(timer)
+  if (animationId !== null) cancelAnimationFrame(animationId)
 })
 </script>
 

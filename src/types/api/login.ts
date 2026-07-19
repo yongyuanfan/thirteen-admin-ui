@@ -25,6 +25,8 @@ export interface UserInfoResult extends AjaxResult {
   isDefaultModifyPwd?: boolean
   /** 密码是否过期 */
   isPasswordExpired?: boolean
+  /** 密码字符策略 `0`–`4`（前端校验用） */
+  pwdChrtype?: string
 }
 
 /** 验证码响应 */
