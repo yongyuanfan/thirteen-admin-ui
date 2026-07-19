@@ -2,9 +2,9 @@ import router from './router'
 import { ElMessage } from 'element-plus'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
-import { getToken } from '@/utils/auth'
+import { getToken, getRefreshToken } from '@/utils/auth'
 import { isHttp, isPathMatch } from '@/utils/validate'
-import { isRelogin } from '@/utils/request'
+import { isRelogin, ensureAccessToken } from '@/utils/request'
 import useUserStore from '@/store/modules/user'
 import useLockStore from '@/store/modules/lock'
 import useSettingsStore from '@/store/modules/settings'
@@ -62,13 +62,18 @@ router.beforeEach(async (to, from) => {
     }
     return true
   } else {
-    // 没有token
+    // 没有 access：若仍有 refresh，先静默续期再放行
+    if (!isWhiteList(to.path) && getRefreshToken()) {
+      const token = await ensureAccessToken()
+      if (token) {
+        return { ...to, replace: true }
+      }
+    }
     if (isWhiteList(to.path)) {
-      // 在免登录白名单，直接进入
       return true
     }
     NProgress.done()
-    return `/login?redirect=${to.fullPath}` // 否则全部重定向到登录页
+    return `/login?redirect=${to.fullPath}`
   }
 })
 

@@ -60,6 +60,41 @@ function requestRefresh(refreshToken: string): Promise<LoginInfoResult> {
   })
 }
 
+/**
+ * 确保有可用的 access token。
+ * 默认：已有 access 则直接返回；否则用 refresh 静默续期。
+ * forceRefresh=true：忽略现有 access，强制走 /refresh（用于 401 续期）。
+ * 失败返回 null；并发调用会排队，只发起一次 /refresh。
+ */
+export function ensureAccessToken(forceRefresh = false): Promise<string | null> {
+  const access = getToken()
+  if (access && !forceRefresh) {
+    return Promise.resolve(access)
+  }
+  const rt = getRefreshToken()
+  if (!rt) {
+    return Promise.resolve(null)
+  }
+  if (isRefreshing) {
+    return new Promise((resolve) => {
+      refreshWaitQueue.push((token) => resolve(token))
+    })
+  }
+  isRefreshing = true
+  return requestRefresh(rt).then((data) => {
+    setAuthTokens(data.token, data.refreshToken, data.expiresIn, data.refreshExpiresIn)
+    useUserStore().token = data.token
+    isRefreshing = false
+    notifyRefreshWaiters(data.token)
+    return data.token
+  }).catch(() => {
+    isRefreshing = false
+    clearAuthTokens()
+    notifyRefreshWaiters(null)
+    return null
+  })
+}
+
 axios.defaults.headers['Content-Type'] = 'application/json;charset=utf-8'
 // 创建axios实例
 const service = axios.create({
@@ -136,37 +171,13 @@ service.interceptors.response.use((res: any) => {
       if (isAuthExemptUrl(config.url)) {
         return showRelogin()
       }
-      const rt = getRefreshToken()
-      if (!rt) {
-        return showRelogin()
-      }
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          refreshWaitQueue.push((token) => {
-            if (!token) {
-              reject('无效的会话，或者会话已过期，请重新登录。')
-              return
-            }
-            config.headers = config.headers || {}
-            config.headers['Authorization'] = 'Bearer ' + token
-            resolve(service(config))
-          })
-        })
-      }
-      isRefreshing = true
-      return requestRefresh(rt).then((data) => {
-        setAuthTokens(data.token, data.refreshToken, data.expiresIn, data.refreshExpiresIn)
-        useUserStore().token = data.token
-        isRefreshing = false
-        notifyRefreshWaiters(data.token)
+      return ensureAccessToken(true).then((token) => {
+        if (!token) {
+          return showRelogin()
+        }
         config.headers = config.headers || {}
-        config.headers['Authorization'] = 'Bearer ' + data.token
+        config.headers['Authorization'] = 'Bearer ' + token
         return service(config)
-      }).catch(() => {
-        isRefreshing = false
-        clearAuthTokens()
-        notifyRefreshWaiters(null)
-        return showRelogin()
       })
     } else if (code === 500) {
       ElMessage({ message: msg, type: 'error' })
