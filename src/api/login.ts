@@ -20,6 +20,19 @@ export function login(username: string, password: string, code: string, uuid: st
   })
 }
 
+// 刷新令牌
+export function refreshToken(refreshToken: string): Promise<LoginInfoResult> {
+  return request({
+    url: '/refresh',
+    headers: {
+      isToken: false,
+      repeatSubmit: false
+    },
+    method: 'post',
+    data: { refreshToken }
+  })
+}
+
 // 注册方法
 export function register(data: SysRegister): Promise<AjaxResult> {
   return request({
@@ -49,11 +62,20 @@ export function unlockScreen(password: string) {
   })
 }
 
-// 退出方法
-export function logout() {
+// 退出方法（可选 access + refresh，服务端按 sid 吊销会话）
+export function logout(accessToken?: string, refreshTokenValue?: string) {
+  const headers: Record<string, any> = {
+    isToken: false,
+    repeatSubmit: false
+  }
+  if (accessToken) {
+    headers.Authorization = 'Bearer ' + accessToken
+  }
   return request({
     url: '/logout',
-    method: 'post'
+    headers,
+    method: 'post',
+    data: refreshTokenValue ? { refreshToken: refreshTokenValue } : {}
   })
 }
 

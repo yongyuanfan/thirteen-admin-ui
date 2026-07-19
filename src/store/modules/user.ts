@@ -2,7 +2,7 @@ import router from '@/router'
 import cache from '@/plugins/cache'
 import { ElMessageBox } from 'element-plus'
 import { login, logout, getInfo } from '@/api/login'
-import { getToken, setToken, removeToken } from '@/utils/auth'
+import { getToken, setAuthTokens, clearAuthTokens, getRefreshToken } from '@/utils/auth'
 import { isHttp, isEmpty } from "@/utils/validate"
 import useLockStore from '@/store/modules/lock'
 import defAva from '@/assets/images/profile.jpg'
@@ -38,7 +38,7 @@ const useUserStore = defineStore(
         const uuid = userInfo.uuid
         return new Promise<void>((resolve, reject) => {
           login(username, password, code, uuid).then(res => {
-            setToken(res.token)
+            setAuthTokens(res.token, res.refreshToken, res.expiresIn, res.refreshExpiresIn)
             this.token = res.token
             useLockStore().unlockScreen()
             resolve()
@@ -88,11 +88,13 @@ const useUserStore = defineStore(
       // 退出系统（接口失败时仍清理本地登录态，避免过期 token 卡住跳转）
       logOut() {
         return new Promise<void>((resolve) => {
-          logout().catch(() => {}).finally(() => {
+          const access = getToken()
+          const refresh = getRefreshToken()
+          logout(access, refresh).catch(() => {}).finally(() => {
             this.token = ''
             this.roles = []
             this.permissions = []
-            removeToken()
+            clearAuthTokens()
             resolve()
           })
         })

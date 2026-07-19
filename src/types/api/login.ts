@@ -1,10 +1,16 @@
 import type { AjaxResult } from './common'
 import type { SysUser } from './system/user'
 
-// 登录响应
+// 登录 / 刷新响应
 export interface LoginInfoResult extends AjaxResult {
-  /** 令牌 */
+  /** access 令牌 */
   token: string
+  /** refresh 令牌 */
+  refreshToken: string
+  /** access 有效秒数 */
+  expiresIn?: number
+  /** refresh 剩余有效秒数 */
+  refreshExpiresIn?: number
 }
 
 /** 用户信息响应 */

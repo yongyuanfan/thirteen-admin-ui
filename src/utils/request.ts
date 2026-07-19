@@ -1,15 +1,64 @@
 import axios from 'axios'
 import { ElNotification , ElMessageBox, ElMessage, ElLoading } from 'element-plus'
-import { getToken } from '@/utils/auth'
+import { getToken, getRefreshToken, setAuthTokens, clearAuthTokens } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { tansParams, blobValidate } from '@/utils/thirteen'
 import cache from '@/plugins/cache'
 import { saveAs } from 'file-saver'
 import useUserStore from '@/store/modules/user'
+import type { LoginInfoResult } from '@/types'
 
 let downloadLoadingInstance: ReturnType<typeof ElLoading.service>
 // 是否显示重新登录
 export const isRelogin = { show: false }
+
+let isRefreshing = false
+let refreshWaitQueue: Array<(token: string | null) => void> = []
+
+function notifyRefreshWaiters(token: string | null) {
+  refreshWaitQueue.forEach((cb) => cb(token))
+  refreshWaitQueue = []
+}
+
+function isAuthExemptUrl(url?: string): boolean {
+  if (!url) return false
+  return ['/login', '/refresh', '/logout', '/register', '/captchaImage'].some((p) => url.includes(p))
+}
+
+function showRelogin() {
+  if (isRelogin.show) {
+    return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
+  }
+  isRelogin.show = true
+  ElMessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', {
+    confirmButtonText: '重新登录',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    useUserStore().logOut().then(() => {
+      isRelogin.show = false
+      location.href = '/#/login'
+    })
+  }).catch(() => {
+    isRelogin.show = false
+  })
+  return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
+}
+
+/** 使用独立 axios，避免走业务拦截器造成循环 */
+function requestRefresh(refreshToken: string): Promise<LoginInfoResult> {
+  return axios.post(
+    import.meta.env.VITE_APP_BASE_API + '/refresh',
+    { refreshToken },
+    { headers: { 'Content-Type': 'application/json;charset=utf-8' }, timeout: 10000 }
+  ).then((res: { data: LoginInfoResult }) => {
+    const body = res.data
+    if (!body || body.code !== 200 || !body.token || !body.refreshToken) {
+      return Promise.reject(new Error(body?.msg || 'refresh failed'))
+    }
+    return body
+  })
+}
 
 axios.defaults.headers['Content-Type'] = 'application/json;charset=utf-8'
 // 创建axios实例
@@ -83,18 +132,42 @@ service.interceptors.response.use((res: any) => {
       return res.data
     }
     if (code === 401) {
-      if (!isRelogin.show) {
-        isRelogin.show = true
-        ElMessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', { confirmButtonText: '重新登录', cancelButtonText: '取消', type: 'warning' }).then(() => {
-          useUserStore().logOut().then(() => {
-            isRelogin.show = false
-            location.href = '/#/login'
+      const config = res.config || {}
+      if (isAuthExemptUrl(config.url)) {
+        return showRelogin()
+      }
+      const rt = getRefreshToken()
+      if (!rt) {
+        return showRelogin()
+      }
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          refreshWaitQueue.push((token) => {
+            if (!token) {
+              reject('无效的会话，或者会话已过期，请重新登录。')
+              return
+            }
+            config.headers = config.headers || {}
+            config.headers['Authorization'] = 'Bearer ' + token
+            resolve(service(config))
           })
+        })
+      }
+      isRefreshing = true
+      return requestRefresh(rt).then((data) => {
+        setAuthTokens(data.token, data.refreshToken, data.expiresIn, data.refreshExpiresIn)
+        useUserStore().token = data.token
+        isRefreshing = false
+        notifyRefreshWaiters(data.token)
+        config.headers = config.headers || {}
+        config.headers['Authorization'] = 'Bearer ' + data.token
+        return service(config)
       }).catch(() => {
-        isRelogin.show = false
+        isRefreshing = false
+        clearAuthTokens()
+        notifyRefreshWaiters(null)
+        return showRelogin()
       })
-    }
-      return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
     } else if (code === 500) {
       ElMessage({ message: msg, type: 'error' })
       return Promise.reject(new Error(msg))
