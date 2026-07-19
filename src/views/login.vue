@@ -1,5 +1,14 @@
 <template>
-  <div class="login">
+  <div class="login" :class="{ 'login--dark': isLoginDark }">
+    <button
+      type="button"
+      class="login-theme-toggle"
+      :title="isLoginDark ? '切换亮色模式' : '切换暗色模式'"
+      @click="toggleLoginTheme"
+    >
+      <Icon :name="isLoginDark ? 'sunny' : 'moon'" class="login-theme-toggle__icon" />
+    </button>
+
     <div class="login-atmosphere" aria-hidden="true">
       <div class="login-grid"></div>
     </div>
@@ -106,16 +115,37 @@ import { getCodeImg } from "@/api/login"
 import Cookies from "js-cookie"
 import { encrypt, decrypt } from "@/utils/jsencrypt"
 import useUserStore from '@/store/modules/user'
+import useSettingsStore from '@/store/modules/settings'
 import defaultSettings from '@/settings'
 import type { LoginForm } from '@/types/api/login'
 import logo from '@/assets/logo/logo.png'
 
+const LOGIN_THEME_KEY = 'login-theme'
+
 const title = import.meta.env.VITE_APP_TITLE
 const footerContent = defaultSettings.footerContent
 const userStore = useUserStore()
+const settingsStore = useSettingsStore()
 const route = useRoute()
 const router = useRouter()
 const { proxy } = getCurrentInstance()
+
+/** 登录页主题：默认亮色，独立记忆用户选择 */
+const isLoginDark = ref(localStorage.getItem(LOGIN_THEME_KEY) === 'dark')
+
+function applyLoginTheme(dark: boolean): void {
+  isLoginDark.value = dark
+  localStorage.setItem(LOGIN_THEME_KEY, dark ? 'dark' : 'light')
+  if (settingsStore.isDark !== dark) {
+    settingsStore.toggleTheme()
+  }
+}
+
+function toggleLoginTheme(): void {
+  applyLoginTheme(!isLoginDark.value)
+}
+
+applyLoginTheme(isLoginDark.value)
 
 const loginForm = ref<LoginForm>({
   username: "admin",
@@ -202,14 +232,30 @@ getCookie()
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap');
 
 .login {
-  --login-bg: #070b12;
-  --login-ink: #e8eef7;
-  --login-muted: rgba(232, 238, 247, 0.58);
-  --login-accent: #14c9b1;
-  --login-accent-deep: #0a9f8c;
-  --login-panel: rgba(12, 18, 28, 0.72);
-  --login-line: rgba(232, 238, 247, 0.12);
-  --login-field: rgba(255, 255, 255, 0.04);
+  /* 默认亮色 */
+  --login-bg: #eef3f8;
+  --login-ink: #15202b;
+  --login-muted: rgba(21, 32, 43, 0.58);
+  --login-accent: #0fad9a;
+  --login-accent-deep: #0a8f7f;
+  --login-panel: rgba(255, 255, 255, 0.88);
+  --login-line: rgba(21, 32, 43, 0.1);
+  --login-field: rgba(21, 32, 43, 0.035);
+  --login-brand: #0d1721;
+  --login-footer: rgba(21, 32, 43, 0.38);
+  --login-placeholder: rgba(21, 32, 43, 0.35);
+  --login-icon: rgba(21, 32, 43, 0.42);
+  --login-grid-line: rgba(21, 32, 43, 0.06);
+  --login-atmosphere:
+    radial-gradient(ellipse 80% 55% at 18% 35%, rgba(15, 173, 154, 0.14), transparent 58%),
+    radial-gradient(ellipse 55% 45% at 78% 70%, rgba(70, 120, 170, 0.12), transparent 60%),
+    linear-gradient(160deg, #f5f8fc 0%, #e8eef6 48%, #eef4f9 100%);
+  --login-toggle-bg: rgba(255, 255, 255, 0.75);
+  --login-toggle-border: rgba(21, 32, 43, 0.12);
+  --login-toggle-color: rgba(21, 32, 43, 0.72);
+  --login-logo-shadow: 0 14px 36px rgba(21, 32, 43, 0.12);
+  --login-field-hover: rgba(21, 32, 43, 0.05);
+  --login-code-bg: rgba(21, 32, 43, 0.04);
 
   position: relative;
   isolation: isolate;
@@ -220,24 +266,80 @@ getCookie()
   color: var(--login-ink);
   background: var(--login-bg);
   font-family: 'Source Sans 3', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.login--dark {
+  --login-bg: #070b12;
+  --login-ink: #e8eef7;
+  --login-muted: rgba(232, 238, 247, 0.58);
+  --login-accent: #14c9b1;
+  --login-accent-deep: #0a9f8c;
+  --login-panel: rgba(12, 18, 28, 0.72);
+  --login-line: rgba(232, 238, 247, 0.12);
+  --login-field: rgba(255, 255, 255, 0.04);
+  --login-brand: #fff;
+  --login-footer: rgba(232, 238, 247, 0.35);
+  --login-placeholder: rgba(232, 238, 247, 0.35);
+  --login-icon: rgba(232, 238, 247, 0.45);
+  --login-grid-line: rgba(232, 238, 247, 0.045);
+  --login-atmosphere:
+    radial-gradient(ellipse 80% 55% at 18% 35%, rgba(20, 201, 177, 0.16), transparent 58%),
+    radial-gradient(ellipse 55% 45% at 78% 70%, rgba(36, 84, 122, 0.28), transparent 60%),
+    linear-gradient(160deg, #05080e 0%, #0b1420 48%, #071018 100%);
+  --login-toggle-bg: rgba(12, 18, 28, 0.72);
+  --login-toggle-border: rgba(232, 238, 247, 0.14);
+  --login-toggle-color: rgba(232, 238, 247, 0.82);
+  --login-logo-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  --login-field-hover: rgba(255, 255, 255, 0.06);
+  --login-code-bg: rgba(255, 255, 255, 0.08);
+}
+
+.login-theme-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--login-toggle-border);
+  border-radius: 2px;
+  background: var(--login-toggle-bg);
+  color: var(--login-toggle-color);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+
+  &:hover {
+    border-color: var(--login-accent);
+    color: var(--login-accent);
+  }
+}
+
+.login-theme-toggle__icon {
+  width: 18px;
+  height: 18px;
 }
 
 .login-atmosphere {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background:
-    radial-gradient(ellipse 80% 55% at 18% 35%, rgba(20, 201, 177, 0.16), transparent 58%),
-    radial-gradient(ellipse 55% 45% at 78% 70%, rgba(36, 84, 122, 0.28), transparent 60%),
-    linear-gradient(160deg, #05080e 0%, #0b1420 48%, #071018 100%);
+  background: var(--login-atmosphere);
+  transition: background 0.25s ease;
 }
 
 .login-grid {
   position: absolute;
   inset: -20%;
   background-image:
-    linear-gradient(rgba(232, 238, 247, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(232, 238, 247, 0.045) 1px, transparent 1px);
+    linear-gradient(var(--login-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--login-grid-line) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 70% 60% at 40% 40%, #000 20%, transparent 75%);
   animation: grid-drift 28s linear infinite;
@@ -271,7 +373,7 @@ getCookie()
   height: 100%;
   object-fit: contain;
   border-radius: 18px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--login-logo-shadow);
 }
 
 .login-brand__name {
@@ -281,7 +383,7 @@ getCookie()
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
-  color: #fff;
+  color: var(--login-brand);
 }
 
 .login-brand__tagline {
@@ -331,7 +433,7 @@ getCookie()
   font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--login-brand);
 }
 
 .login-panel__desc {
@@ -356,8 +458,8 @@ getCookie()
 
   :deep(.el-input__wrapper:hover),
   :deep(.el-input__wrapper.is-focus) {
-    background: rgba(255, 255, 255, 0.06);
-    box-shadow: 0 0 0 1px rgba(20, 201, 177, 0.55) inset;
+    background: var(--login-field-hover);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--login-accent) 55%, transparent) inset;
   }
 
   :deep(.el-input__inner) {
@@ -366,12 +468,12 @@ getCookie()
   }
 
   :deep(.el-input__inner::placeholder) {
-    color: rgba(232, 238, 247, 0.35);
+    color: var(--login-placeholder);
   }
 
   :deep(.el-input__prefix),
   :deep(.el-input__suffix) {
-    color: rgba(232, 238, 247, 0.45);
+    color: var(--login-icon);
   }
 
   :deep(.el-checkbox__label) {
@@ -381,7 +483,7 @@ getCookie()
 
   :deep(.el-checkbox__inner) {
     background: transparent;
-    border-color: rgba(232, 238, 247, 0.35);
+    border-color: var(--login-icon);
   }
 
   :deep(.el-checkbox__input.is-checked .el-checkbox__inner) {
@@ -413,14 +515,14 @@ getCookie()
   padding: 3px;
   border: 1px solid var(--login-line);
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--login-code-bg);
   cursor: pointer;
   overflow: hidden;
   transition: border-color 0.25s ease, background 0.25s ease;
 
   &:hover {
-    border-color: rgba(20, 201, 177, 0.55);
-    background: rgba(20, 201, 177, 0.08);
+    border-color: color-mix(in srgb, var(--login-accent) 55%, transparent);
+    background: color-mix(in srgb, var(--login-accent) 8%, transparent);
   }
 }
 
@@ -430,6 +532,9 @@ getCookie()
   height: 100%;
   object-fit: cover;
   border-radius: 1px;
+}
+
+.login--dark .login-code-img {
   filter: contrast(1.05) brightness(0.92);
 }
 
@@ -485,7 +590,7 @@ getCookie()
   text-align: center;
   font-size: 12px;
   letter-spacing: 0.06em;
-  color: rgba(232, 238, 247, 0.35);
+  color: var(--login-footer);
 }
 
 @keyframes grid-drift {
