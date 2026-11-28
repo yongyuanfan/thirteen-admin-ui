@@ -38,7 +38,6 @@ import {
   ClipboardList,
   Clock,
   Clock3,
-  CodeXml,
   Compass,
   Component as ComponentIcon,
   Copy,
@@ -48,7 +47,6 @@ import {
   Download,
   Eye,
   FileArchive,
-  FileCode2,
   FilePlus,
   FileSpreadsheet,
   FileText,
@@ -85,7 +83,6 @@ import {
   Paintbrush,
   Palette,
   PanelTop,
-  PanelsTopLeft,
   Pencil,
   Phone,
   Play,
@@ -119,7 +116,6 @@ import {
   Upload,
   User,
   Users,
-  Wrench,
   X
 } from 'lucide-vue-next'
 
@@ -163,7 +159,6 @@ const registry: Record<string, Component> = {
   'clipboard-list': ClipboardList,
   clock: Clock,
   'clock-3': Clock3,
-  'code-xml': CodeXml,
   compass: Compass,
   component: ComponentIcon,
   copy: Copy,
@@ -173,7 +168,6 @@ const registry: Record<string, Component> = {
   download: Download,
   eye: Eye,
   'file-archive': FileArchive,
-  'file-code-2': FileCode2,
   'file-plus': FilePlus,
   'file-spreadsheet': FileSpreadsheet,
   'file-text': FileText,
@@ -210,7 +204,6 @@ const registry: Record<string, Component> = {
   paintbrush: Paintbrush,
   palette: Palette,
   'panel-top': PanelTop,
-  'panels-top-left': PanelsTopLeft,
   pencil: Pencil,
   phone: Phone,
   play: Play,
@@ -244,7 +237,6 @@ const registry: Record<string, Component> = {
   upload: Upload,
   user: User,
   users: Users,
-  wrench: Wrench,
   x: X
 }
 

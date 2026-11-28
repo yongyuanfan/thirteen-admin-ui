@@ -75,13 +75,6 @@ declare module 'sortablejs' {
   }
 }
 
-// vuedraggable
-declare module 'vuedraggable/dist/vuedraggable.common' {
-  import { DefineComponent } from 'vue'
-  const draggable: DefineComponent
-  export default draggable
-}
-
 // splitpanes
 declare module 'splitpanes' {
   import { DefineComponent } from 'vue'
