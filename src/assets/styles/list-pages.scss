@@ -1,0 +1,357 @@
+/**
+ * 列表页视觉规范：克制扁平工作台
+ *
+ * 原则：
+ * 1. 一页一个连续工作区，不把筛选、操作、表格、分页拆成多张卡片；
+ * 2. 只用细分割线、弱表头底色和小圆角建立层级，不使用渐变和重阴影；
+ * 3. 表格是唯一主视觉，筛选和操作保持紧凑；
+ * 4. 同时适配暗色模式与窄屏。
+ */
+
+:root {
+  --list-page-bg: #fafbfc;
+  --list-surface: var(--el-bg-color);
+  --list-surface-soft: var(--el-fill-color-lighter);
+  --list-border: var(--el-border-color-lighter);
+  --list-radius: 10px;
+  --list-text-muted: var(--el-text-color-secondary);
+}
+
+html.dark {
+  --list-page-bg: #121212;
+  --list-border: var(--el-border-color);
+  --list-surface-soft: var(--el-fill-color-dark);
+}
+
+.app-container {
+  min-height: calc(100vh - 84px);
+  padding: 18px 24px 24px !important;
+  background: var(--list-page-bg);
+
+  &.home {
+    background: transparent;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 筛选区：扁平一条，不再单独做卡片
+ * ------------------------------------------------------------------------ */
+.app-container > .el-form--inline,
+.tree-sidebar-content .content-inner > .el-form--inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  padding: 0 0 14px;
+  margin: 0 0 14px;
+  background: transparent;
+  border-bottom: 1px solid var(--list-border);
+
+  .el-form-item {
+    margin-right: 20px;
+    margin-bottom: 12px;
+  }
+
+  .el-form-item__label {
+    padding-right: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--list-text-muted);
+  }
+
+  .el-form-item:last-child {
+    margin-right: 0;
+    margin-left: auto;
+  }
+
+  .el-input__wrapper,
+  .el-select__wrapper {
+    border-radius: 6px;
+  }
+
+  .el-button {
+    min-height: 32px;
+    padding: 7px 15px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  .el-button--primary {
+    box-shadow: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 操作栏：与筛选区同一条视觉基线
+ * ------------------------------------------------------------------------ */
+.app-container > .el-row.mb8,
+.tree-sidebar-content .content-inner > .el-row.mb8 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 12px;
+  margin: 0 0 12px !important;
+  background: transparent;
+  border-bottom: 1px solid var(--list-border);
+  border-radius: 0;
+  box-shadow: none;
+
+  > .el-col {
+    flex: 0 0 auto;
+    width: auto !important;
+    max-width: none;
+    padding: 0 !important;
+  }
+
+  .el-button {
+    margin: 0;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  .el-button.is-plain {
+    background: var(--list-surface);
+    border-color: var(--list-border);
+  }
+
+  .el-button--primary.is-plain {
+    background: var(--el-color-primary);
+    border-color: var(--el-color-primary);
+    color: var(--el-color-white);
+  }
+
+  .el-button--primary.is-plain:hover {
+    background: var(--el-color-primary-light-3);
+    border-color: var(--el-color-primary-light-3);
+    color: var(--el-color-white);
+  }
+
+  .top-right-btn {
+    margin-left: auto !important;
+    margin-right: 0 !important;
+
+    > .el-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+    }
+
+    .el-button.is-circle {
+      width: 30px;
+      height: 30px;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 表格：唯一主视觉，细分隔线 + 弱表头
+ * ------------------------------------------------------------------------ */
+.app-container > .el-table,
+.tree-sidebar-content .content-inner > .el-table {
+  overflow: hidden;
+  background: var(--list-surface);
+  border: 1px solid var(--list-border);
+  border-radius: var(--list-radius);
+  box-shadow: none;
+  --el-table-border-color: var(--list-border);
+  --el-table-header-bg-color: var(--list-surface-soft);
+  --el-table-row-hover-bg-color: var(--el-fill-color-lighter);
+  --el-table-text-color: var(--el-text-color-regular);
+  --el-table-header-text-color: var(--el-text-color-secondary);
+
+  .el-table__header-wrapper th.el-table__cell {
+    height: 44px !important;
+    background: var(--list-surface-soft) !important;
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .el-table__body .el-table__cell {
+    padding: 10px 0;
+  }
+
+  .el-table__body tr:last-child .el-table__cell {
+    border-bottom: 0;
+  }
+
+  .el-table__body tr:hover > td.el-table__cell {
+    background: var(--el-fill-color-lighter) !important;
+  }
+
+  .el-table__empty-text {
+    color: var(--el-text-color-secondary);
+    font-size: 13px;
+  }
+
+  .el-button.is-link {
+    padding: 3px 5px;
+    border-radius: 5px;
+  }
+
+  /* 操作列按钮保持单行，避免“修改/新增/删除”被挤换行 */
+  .small-padding .cell {
+    white-space: nowrap;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 分页：表格下方的普通工具行，不做卡片
+ * ------------------------------------------------------------------------ */
+.app-container > .pagination-container,
+.tree-sidebar-content .content-inner > .pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  margin: 12px 0 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.app-container .el-pagination.is-background .el-pager li,
+.app-container .el-pagination.is-background .btn-prev,
+.app-container .el-pagination.is-background .btn-next {
+  border-radius: 5px;
+}
+
+/* --------------------------------------------------------------------------
+ * 树形列表：左侧树与右侧内容使用同一层级，不做重卡片
+ * ------------------------------------------------------------------------ */
+.app-container.tree-sidebar-manage-wrap {
+  gap: 14px;
+  padding: 18px 24px 24px !important;
+  background: var(--list-page-bg) !important;
+}
+
+.tree-sidebar-manage-wrap .tree-sidebar {
+  overflow: hidden;
+  background: var(--list-surface) !important;
+  border: 1px solid var(--list-border) !important;
+  border-radius: var(--list-radius);
+  box-shadow: none;
+}
+
+.tree-sidebar-manage-wrap .tree-sidebar-content {
+  overflow: hidden;
+  background: var(--list-surface);
+  border: 1px solid var(--list-border);
+  border-radius: var(--list-radius);
+  box-shadow: none;
+
+  .content-inner {
+    padding: 16px 18px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 监控/缓存页：保留卡片语义，但只做轻量平面卡片
+ * ------------------------------------------------------------------------ */
+.app-container .card-box {
+  margin-bottom: 14px;
+
+  > .el-card {
+    overflow: hidden;
+    background: var(--list-surface);
+    border: 1px solid var(--list-border);
+    border-radius: var(--list-radius);
+    box-shadow: none;
+  }
+
+  .el-card__header {
+    padding: 14px 18px !important;
+    background: var(--list-surface-soft);
+    border-bottom: 1px solid var(--list-border) !important;
+    color: var(--el-text-color-primary);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .el-card__body {
+    padding: 14px 18px 16px !important;
+  }
+
+  .el-table {
+    overflow: hidden;
+    border: 1px solid var(--list-border);
+    border-radius: 7px;
+
+    .el-table__header-wrapper th.el-table__cell {
+      background: var(--list-surface-soft) !important;
+      color: var(--el-text-color-secondary);
+      font-weight: 600;
+    }
+  }
+}
+
+.app-container > .el-card {
+  overflow: hidden;
+  border: 1px solid var(--list-border);
+  border-radius: var(--list-radius);
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+ * 细节统一：控件圆角、标签、按钮字重
+ * ------------------------------------------------------------------------ */
+.app-container .el-input__wrapper,
+.app-container .el-select__wrapper,
+.app-container .el-textarea__inner {
+  border-radius: 6px;
+}
+
+.app-container .el-tag {
+  border-radius: 5px;
+  font-weight: 500;
+}
+
+.app-container .el-button {
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+ * 窄屏
+ * ------------------------------------------------------------------------ */
+@media (max-width: 768px) {
+  .app-container {
+    padding: 14px !important;
+  }
+
+  .app-container > .el-form--inline,
+  .tree-sidebar-content .content-inner > .el-form--inline {
+    padding-bottom: 12px;
+
+    .el-form-item {
+      width: 100%;
+      margin-right: 0;
+    }
+
+    .el-form-item:last-child {
+      margin-left: 0;
+    }
+
+    .el-date-editor,
+    .el-date-editor.el-input__wrapper {
+      width: 100% !important;
+    }
+  }
+
+  .app-container > .el-row.mb8,
+  .tree-sidebar-content .content-inner > .el-row.mb8 {
+    .top-right-btn {
+      margin-left: 0 !important;
+    }
+  }
+
+  .app-container.tree-sidebar-manage-wrap {
+    display: block;
+    padding: 14px !important;
+
+    .tree-sidebar {
+      margin-bottom: 14px;
+    }
+  }
+}

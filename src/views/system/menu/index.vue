@@ -70,7 +70,7 @@
                <span class="ml5">{{ scope.row.menuName }}</span>
             </template>
          </el-table-column>
-         <el-table-column prop="menuName" label="类型" :show-overflow-tooltip="true" width="100">
+         <el-table-column prop="menuType" label="类型" :show-overflow-tooltip="true" width="90">
             <template #default="scope">
                <el-tag v-if="scope.row.menuType === 'M' && scope.row.isFrame === '0'" type="danger" size="small">外链</el-tag>
                <el-tag v-else-if="scope.row.menuType === 'M'" type="primary" size="small">目录</el-tag>
@@ -79,19 +79,20 @@
                <el-tag v-else-if="scope.row.menuType === 'F'" type="warning" size="small">按钮</el-tag>
             </template>
          </el-table-column>
-         <el-table-column prop="orderNum" label="排序" width="200">
+         <el-table-column prop="orderNum" label="排序" width="110">
             <template #default="scope">
                <el-input-number v-model="scope.row.orderNum" controls-position="right" :min="0" style="width: 88px" />
             </template>
          </el-table-column>
-         <el-table-column prop="perms" label="权限标识" :show-overflow-tooltip="true" />
-         <el-table-column prop="component" label="组件路径" :show-overflow-tooltip="true" />
+         <el-table-column prop="path" label="路由地址" :show-overflow-tooltip="true" min-width="160" />
+         <el-table-column prop="perms" label="权限标识" :show-overflow-tooltip="true" min-width="200" />
+         <el-table-column prop="component" label="组件路径" :show-overflow-tooltip="true" min-width="220" />
          <el-table-column prop="status" label="状态" width="80">
             <template #default="scope">
                <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
             </template>
          </el-table-column>
-         <el-table-column label="操作" align="center" width="210" className="small-padding fixed-width">
+         <el-table-column label="操作" align="center" width="210" fixed="right" className="small-padding fixed-width">
             <template #default="scope">
                <el-button link type="primary" :icon="resolveIcon('pencil')" @click="handleUpdate(scope.row)" v-hasPermi="['system:menu:edit']">修改</el-button>
                <el-button link type="primary" :icon="resolveIcon('plus')" @click="handleAdd(scope.row)" v-hasPermi="['system:menu:add']">新增</el-button>

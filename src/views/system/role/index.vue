@@ -94,11 +94,10 @@
       <!-- 表格数据 -->
       <el-table v-loading="loading" :data="roleList" @selection-change="handleSelectionChange">
          <el-table-column type="selection" width="55" align="center" />
-         <el-table-column label="角色编号" prop="roleId" width="120" />
-         <el-table-column label="角色名称" prop="roleName" :show-overflow-tooltip="true" width="150" />
-         <el-table-column label="权限字符" prop="roleKey" :show-overflow-tooltip="true" width="150" />
-         <el-table-column label="显示顺序" prop="roleSort" width="100" />
-         <el-table-column label="状态" align="center" width="100">
+         <el-table-column label="角色名称" prop="roleName" :show-overflow-tooltip="true" min-width="150" />
+         <el-table-column label="权限字符" prop="roleKey" :show-overflow-tooltip="true" min-width="170" />
+         <el-table-column label="显示顺序" prop="roleSort" width="80" />
+         <el-table-column label="状态" align="center" width="90">
             <template #default="scope">
                <el-switch
                   v-model="scope.row.status"
@@ -108,12 +107,13 @@
                ></el-switch>
             </template>
          </el-table-column>
-         <el-table-column label="创建时间" align="center" prop="createdAt">
+         <el-table-column label="备注" prop="remark" :show-overflow-tooltip="true" min-width="180" />
+         <el-table-column label="创建时间" align="center" prop="createdAt" width="170">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createdAt) }}</span>
             </template>
          </el-table-column>
-         <el-table-column label="操作" align="center" className="small-padding fixed-width">
+         <el-table-column label="操作" align="center" width="200" fixed="right" className="small-padding fixed-width">
             <template #default="scope">
               <el-tooltip content="修改" placement="top" v-if="scope.row.roleId !== 1">
                 <el-button link type="primary" :icon="resolveIcon('pencil')" @click="handleUpdate(scope.row)" v-hasPermi="['system:role:edit']"></el-button>

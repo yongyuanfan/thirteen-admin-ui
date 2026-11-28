@@ -64,23 +64,25 @@
          :default-expand-all="isExpandAll"
          :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
       >
-         <el-table-column prop="deptName" label="部门名称" width="260"></el-table-column>
-         <el-table-column prop="orderNum" label="排序" width="200">
+         <el-table-column prop="deptName" label="部门名称" min-width="240"></el-table-column>
+         <el-table-column prop="orderNum" label="排序" width="110">
             <template #default="scope">
                <el-input-number v-model="scope.row.orderNum" controls-position="right" :min="0" style="width: 88px" />
             </template>
          </el-table-column>
-         <el-table-column prop="status" label="状态" width="100">
+         <el-table-column prop="leader" label="负责人" width="110" />
+         <el-table-column prop="phone" label="联系电话" width="130" />
+         <el-table-column prop="status" label="状态" width="90">
             <template #default="scope">
                <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
             </template>
          </el-table-column>
-         <el-table-column label="创建时间" align="center" prop="createdAt" width="200">
+         <el-table-column label="创建时间" align="center" prop="createdAt" width="170">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createdAt) }}</span>
             </template>
          </el-table-column>
-         <el-table-column label="操作" align="center" className="small-padding fixed-width">
+         <el-table-column label="操作" align="center" width="240" fixed="right" className="small-padding fixed-width">
             <template #default="scope">
                <el-button link type="primary" :icon="resolveIcon('pencil')" @click="handleUpdate(scope.row)" v-hasPermi="['system:dept:edit']">修改</el-button>
                <el-button link type="primary" :icon="resolveIcon('plus')" @click="handleAdd(scope.row)" v-hasPermi="['system:dept:add']">新增</el-button>

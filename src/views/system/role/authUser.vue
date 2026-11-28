@@ -59,21 +59,21 @@
 
       <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange">
          <el-table-column type="selection" width="55" align="center" />
-         <el-table-column label="用户名称" prop="userName" :show-overflow-tooltip="true" />
-         <el-table-column label="用户昵称" prop="nickName" :show-overflow-tooltip="true" />
-         <el-table-column label="邮箱" prop="email" :show-overflow-tooltip="true" />
-         <el-table-column label="手机" prop="phonenumber" :show-overflow-tooltip="true" />
-         <el-table-column label="状态" align="center" prop="status">
+         <el-table-column label="用户名称" prop="userName" width="110" :show-overflow-tooltip="true" />
+         <el-table-column label="用户昵称" prop="nickName" width="120" :show-overflow-tooltip="true" />
+         <el-table-column label="邮箱" prop="email" min-width="180" :show-overflow-tooltip="true" />
+         <el-table-column label="手机" prop="phonenumber" width="120" :show-overflow-tooltip="true" />
+         <el-table-column label="状态" align="center" prop="status" width="80">
             <template #default="scope">
                <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
             </template>
          </el-table-column>
-         <el-table-column label="创建时间" align="center" prop="createdAt" width="180">
+         <el-table-column label="创建时间" align="center" prop="createdAt" width="170">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createdAt) }}</span>
             </template>
          </el-table-column>
-         <el-table-column label="操作" align="center" className="small-padding fixed-width">
+         <el-table-column label="操作" align="center" width="120" fixed="right" className="small-padding fixed-width">
             <template #default="scope">
                <el-button link type="primary" :icon="resolveIcon('circle-x')" @click="cancelAuthUser(scope.row)" v-hasPermi="['system:role:remove']">取消授权</el-button>
             </template>

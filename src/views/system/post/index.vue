@@ -79,21 +79,21 @@
 
       <el-table v-loading="loading" :data="postList" @selection-change="handleSelectionChange">
          <el-table-column type="selection" width="55" align="center" />
-         <el-table-column label="岗位编号" align="center" prop="postId" />
-         <el-table-column label="岗位编码" align="center" prop="postCode" />
-         <el-table-column label="岗位名称" align="center" prop="postName" />
-         <el-table-column label="岗位排序" align="center" prop="postSort" />
-         <el-table-column label="状态" align="center" prop="status">
+         <el-table-column label="岗位编码" align="center" prop="postCode" width="120" />
+         <el-table-column label="岗位名称" align="center" prop="postName" min-width="160" />
+         <el-table-column label="岗位排序" align="center" prop="postSort" width="80" />
+         <el-table-column label="状态" align="center" prop="status" width="80">
             <template #default="scope">
                <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
             </template>
          </el-table-column>
-         <el-table-column label="创建时间" align="center" prop="createdAt" width="180">
+         <el-table-column label="备注" prop="remark" min-width="160" :show-overflow-tooltip="true" />
+         <el-table-column label="创建时间" align="center" prop="createdAt" width="170">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createdAt) }}</span>
             </template>
          </el-table-column>
-         <el-table-column label="操作" width="180" align="center" className="small-padding fixed-width">
+         <el-table-column label="操作" width="180" align="center" fixed="right" className="small-padding fixed-width">
             <template #default="scope">
                <el-button link type="primary" :icon="resolveIcon('pencil')" @click="handleUpdate(scope.row)" v-hasPermi="['system:post:edit']">修改</el-button>
                <el-button link type="primary" :icon="resolveIcon('trash-2')" @click="handleDelete(scope.row)" v-hasPermi="['system:post:remove']">删除</el-button>

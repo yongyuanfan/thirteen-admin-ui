@@ -89,20 +89,19 @@
 
       <el-table v-loading="loading" :data="jobList" @selection-change="handleSelectionChange">
          <el-table-column type="selection" width="55" align="center" />
-         <el-table-column label="任务编号" width="100" align="center" prop="jobId" />
-         <el-table-column label="任务名称" align="center" :show-overflow-tooltip="true">
+         <el-table-column label="任务名称" align="center" min-width="150" :show-overflow-tooltip="true">
             <template #default="scope">
                <a class="link-type" style="cursor:pointer" @click="handleView(scope.row)">{{ scope.row.jobName }}</a>
             </template>
          </el-table-column>
-         <el-table-column label="任务组名" align="center" prop="jobGroup">
+         <el-table-column label="任务组名" align="center" prop="jobGroup" width="110">
             <template #default="scope">
                <dict-tag :options="sys_job_group" :value="scope.row.jobGroup" />
             </template>
          </el-table-column>
-         <el-table-column label="调用目标字符串" align="center" prop="invokeTarget" :show-overflow-tooltip="true" />
-         <el-table-column label="cron执行表达式" align="center" prop="cronExpression" :show-overflow-tooltip="true" />
-         <el-table-column label="状态" align="center">
+         <el-table-column label="调用目标字符串" align="center" prop="invokeTarget" min-width="260" :show-overflow-tooltip="true" />
+         <el-table-column label="cron执行表达式" align="center" prop="cronExpression" min-width="180" :show-overflow-tooltip="true" />
+         <el-table-column label="状态" align="center" width="90">
             <template #default="scope">
                <el-switch
                   v-model="scope.row.status"
@@ -112,7 +111,7 @@
                ></el-switch>
             </template>
          </el-table-column>
-         <el-table-column label="操作" align="center" width="200" className="small-padding fixed-width">
+         <el-table-column label="操作" align="center" width="200" fixed="right" className="small-padding fixed-width">
             <template #default="scope">
                <el-tooltip content="修改" placement="top">
                   <el-button link type="primary" :icon="resolveIcon('pencil')" @click="handleUpdate(scope.row)" v-hasPermi="['monitor:job:edit']"></el-button>

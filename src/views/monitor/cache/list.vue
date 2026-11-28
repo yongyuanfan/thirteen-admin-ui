@@ -31,6 +31,7 @@
               label="缓存名称"
               align="center"
               prop="cacheName"
+              min-width="180"
               :show-overflow-tooltip="true"
               :formatter="nameFormatter"
             ></el-table-column>
@@ -39,12 +40,14 @@
               label="备注"
               align="center"
               prop="remark"
+              min-width="200"
               :show-overflow-tooltip="true"
             />
             <el-table-column
               label="操作"
               width="60"
               align="center"
+              fixed="right"
               className="small-padding fixed-width"
             >
               <template #default="scope">
@@ -88,6 +91,7 @@
             <el-table-column
               label="缓存键名"
               align="center"
+              min-width="240"
               :show-overflow-tooltip="true"
               :formatter="keyFormatter"
             >
@@ -96,6 +100,7 @@
               label="操作"
               width="60"
               align="center"
+              fixed="right"
               className="small-padding fixed-width"
             >
               <template #default="scope">

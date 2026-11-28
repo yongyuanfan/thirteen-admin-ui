@@ -70,8 +70,7 @@
 
       <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange">
          <el-table-column type="selection" width="55" align="center" />
-         <el-table-column label="序号" align="center" prop="noticeId" width="100" />
-         <el-table-column label="公告标题" align="center" :show-overflow-tooltip="true">
+         <el-table-column label="公告标题" align="center" min-width="220" :show-overflow-tooltip="true">
             <template #default="scope">
                <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{ scope.row.noticeTitle }}</a>
             </template>
@@ -81,18 +80,18 @@
                <dict-tag :options="sys_notice_type" :value="scope.row.noticeType" />
             </template>
          </el-table-column>
-         <el-table-column label="状态" align="center" prop="status" width="100">
+         <el-table-column label="状态" align="center" prop="status" width="90">
             <template #default="scope">
                <dict-tag :options="sys_notice_status" :value="scope.row.status" />
             </template>
          </el-table-column>
          <el-table-column label="创建者" align="center" prop="createdBy" width="100" />
-         <el-table-column label="创建时间" align="center" prop="createdAt" width="100">
+         <el-table-column label="创建时间" align="center" prop="createdAt" width="170">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createdAt, '{y}-{m}-{d}') }}</span>
             </template>
          </el-table-column>
-         <el-table-column label="操作" align="center" className="small-padding fixed-width">
+         <el-table-column label="操作" align="center" width="240" fixed="right" className="small-padding fixed-width">
             <template #default="scope">
                <el-button link type="primary" :icon="resolveIcon('user')" @click="handleReadUsers(scope.row)" v-hasPermi="['system:notice:list']">阅读用户</el-button>
                <el-button link type="primary" :icon="resolveIcon('pencil')" @click="handleUpdate(scope.row)" v-hasPermi="['system:notice:edit']">修改</el-button>
