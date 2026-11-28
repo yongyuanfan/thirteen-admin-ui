@@ -126,8 +126,10 @@ function setLayout(): void {
 
 function lockScreen() {
   const currentPath = route.fullPath
-  lockStore.lockScreen(currentPath)
-  router.push('/lock')
+  import('@/api/login').then(({ lockScreen: lockScreenApi }) => lockScreenApi()).then(() => {
+    lockStore.lockScreen(currentPath)
+    router.push('/lock')
+  }).catch(() => {})
 }
 
 async function toggleTheme(event?: MouseEvent): Promise<void> {

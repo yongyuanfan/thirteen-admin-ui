@@ -21,7 +21,7 @@ export function login(username: string, password: string, code: string, uuid: st
 }
 
 // 刷新令牌
-export function refreshToken(refreshToken: string): Promise<LoginInfoResult> {
+export function refreshToken(): Promise<LoginInfoResult> {
   return request({
     url: '/refresh',
     headers: {
@@ -29,7 +29,7 @@ export function refreshToken(refreshToken: string): Promise<LoginInfoResult> {
       repeatSubmit: false
     },
     method: 'post',
-    data: { refreshToken }
+    data: {}
   })
 }
 
@@ -53,6 +53,13 @@ export function getInfo(): Promise<UserInfoResult> {
   })
 }
 
+export function lockScreen(): Promise<AjaxResult> {
+  return request({
+    url: '/lockscreen',
+    method: 'post'
+  })
+}
+
 // 解锁屏幕
 export function unlockScreen(password: string) {
   return request({
@@ -63,7 +70,7 @@ export function unlockScreen(password: string) {
 }
 
 // 退出方法（可选 access + refresh，服务端按 sid 吊销会话）
-export function logout(accessToken?: string, refreshTokenValue?: string) {
+export function logout(accessToken?: string) {
   const headers: Record<string, any> = {
     isToken: false,
     repeatSubmit: false
@@ -75,7 +82,7 @@ export function logout(accessToken?: string, refreshTokenValue?: string) {
     url: '/logout',
     headers,
     method: 'post',
-    data: refreshTokenValue ? { refreshToken: refreshTokenValue } : {}
+    data: {}
   })
 }
 

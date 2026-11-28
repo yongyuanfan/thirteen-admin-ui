@@ -3,6 +3,7 @@ import { ElNotification, ElMessage, ElLoading } from 'element-plus'
 import { getToken, setAuthTokens, clearAuthTokens, markLoggedOut } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { tansParams, blobValidate } from '@/utils/thirteen'
+import { redactBody } from '@/utils/sensitive'
 import cache from '@/plugins/cache'
 import { saveAs } from 'file-saver'
 import useUserStore from '@/store/modules/user'
@@ -95,7 +96,7 @@ const service = axios.create({
   // axios中请求配置有baseURL选项，表示请求URL公共部分
   baseURL: import.meta.env.VITE_APP_BASE_API,
   // 超时
-  timeout: 10000,
+  timeout: 30000,
   // 携带服务端 HttpOnly refresh cookie
   withCredentials: true
 })
@@ -122,7 +123,7 @@ service.interceptors.request.use((config: any) => {
   if (!isRepeatSubmit && (config.method === 'post' || config.method === 'put')) {
     const requestObj = {
       url: config.url,
-      data: typeof config.data === 'object' ? JSON.stringify(config.data) : config.data,
+      data: redactBody(config.data),
       time: new Date().getTime()
     }
     const requestSize = Object.keys(JSON.stringify(requestObj)).length // 请求数据大小
@@ -184,6 +185,17 @@ service.interceptors.response.use((res: any) => {
       ElMessage({ message: msg, type: 'error' })
       return Promise.reject(new Error(msg))
     } else if (code === 601) {
+      ElMessage({ message: msg, type: 'warning' })
+      return Promise.reject(new Error(msg))
+    } else if (code === 602) {
+      import('@/store/modules/lock').then(({ useLockStore }) => {
+        useLockStore().lockScreen(window.location.hash.replace(/^#/, '') || '/index')
+      })
+      if (!window.location.hash.includes('/lock')) {
+        window.location.replace('/#/lock')
+      }
+      return Promise.reject(new Error(msg || '屏幕已锁定'))
+    } else if (code === 429) {
       ElMessage({ message: msg, type: 'warning' })
       return Promise.reject(new Error(msg))
     } else if (code !== 200) {
