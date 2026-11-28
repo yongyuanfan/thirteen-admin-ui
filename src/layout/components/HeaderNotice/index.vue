@@ -45,7 +45,7 @@ import type { SysNotice } from '@/types/api/system/notice'
 const noticeList = ref<SysNotice[]>([])
 const unreadCount = ref<number>(0)
 const noticeLoading = ref<boolean>(false)
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 
 // 加载顶部公告列表
 function loadNoticeTop(): void {

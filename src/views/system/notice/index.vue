@@ -51,7 +51,7 @@
                plain
                :icon="resolveIcon('pencil')"
                :disabled="single"
-               @click="handleUpdate"
+               @click="handleUpdate()"
                v-hasPermi="['system:notice:edit']"
             >修改</el-button>
          </el-col>
@@ -61,7 +61,7 @@
                plain
                :icon="resolveIcon('trash-2')"
                :disabled="multiple"
-               @click="handleDelete"
+               @click="handleDelete()"
                v-hasPermi="['system:notice:remove']"
             >删除</el-button>
          </el-col>
@@ -166,7 +166,7 @@ import ReadUsersDialog from "./ReadUsers.vue"
 import { listNotice, getNotice, delNotice, addNotice, updateNotice } from "@/api/system/notice"
 import type { SysNotice, NoticeQueryParams } from '@/types/api/system/notice'
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const { sys_notice_status, sys_notice_type } = useDict("sys_notice_status", "sys_notice_type")
 
 const noticeList = ref<SysNotice[]>([])
@@ -197,12 +197,18 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data)
 
 /** 查询公告列表 */
+let listRequestSeq = 0
+
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   listNotice(queryParams.value).then(response => {
     noticeList.value = response.rows
     total.value = response.total
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 

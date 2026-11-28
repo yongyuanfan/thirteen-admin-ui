@@ -1,78 +1,48 @@
-import axios from 'axios'
 import { ElLoading, ElMessage } from 'element-plus'
 import { saveAs } from 'file-saver'
-import { getToken } from '@/utils/auth'
-import errorCode from '@/utils/errorCode'
+import request from '@/utils/request'
 import { blobValidate } from '@/utils/thirteen'
 
-const baseURL = import.meta.env.VITE_APP_BASE_API
-let downloadLoadingInstance: ReturnType<typeof ElLoading.service>
+// 统一走 request 拦截器，自动带 access token、401 刷新与错误提示。
+async function downloadBlob(url: string, params: Record<string, any>, filename: string): Promise<void> {
+  const loading = ElLoading.service({ text: '正在下载数据，请稍候', background: 'rgba(0, 0, 0, 0.7)' })
+  try {
+    const data: any = await request.get(url, { params, responseType: 'blob' })
+    if (blobValidate(data)) {
+      saveAs(new Blob([data]), filename)
+      return
+    }
+    const text = await data.text()
+    const result = JSON.parse(text)
+    ElMessage.error(result.msg || '下载失败')
+  } catch (error) {
+    console.error('[download]', error)
+    ElMessage.error('下载文件出现错误，请联系管理员')
+  } finally {
+    loading.close()
+  }
+}
 
 export default {
-  name(name: string, isDelete = true) {
-    const url = baseURL + "/common/download?fileName=" + encodeURIComponent(name) + "&delete=" + isDelete
-    axios({
-      method: 'get',
-      url: url,
-      responseType: 'blob',
-      headers: { 'Authorization': 'Bearer ' + getToken() }
-    }).then((res: any) => {
-      const isBlob = blobValidate(res.data)
-      if (isBlob) {
-        const blob = new Blob([res.data])
-        this.saveAs(blob, decodeURIComponent(res.headers['download-filename']))
-      } else {
-        this.printErrMsg(res.data)
-      }
-    })
+  name(name: string, isDelete = false) {
+    const filename = decodeURIComponent(name.split('/').pop() || 'download')
+    return downloadBlob('/common/download', { fileName: name, delete: isDelete }, filename)
   },
   resource(resource: string) {
-    const url = baseURL + "/common/download/resource?resource=" + encodeURIComponent(resource)
-    axios({
-      method: 'get',
-      url: url,
-      responseType: 'blob',
-      headers: { 'Authorization': 'Bearer ' + getToken() }
-    }).then((res: any) => {
-      const isBlob = blobValidate(res.data)
-      if (isBlob) {
-        const blob = new Blob([res.data])
-        this.saveAs(blob, decodeURIComponent(res.headers['download-filename']))
-      } else {
-        this.printErrMsg(res.data)
-      }
-    })
+    const filename = decodeURIComponent(resource.split('/').pop() || 'download')
+    return downloadBlob('/common/download/resource', { resource }, filename)
   },
   zip(url: string, name: string) {
-    const downloadUrl = baseURL + url
-    downloadLoadingInstance = ElLoading.service({ text: "正在下载数据，请稍候", background: "rgba(0, 0, 0, 0.7)", })
-    axios({
-      method: 'get',
-      url: downloadUrl,
-      responseType: 'blob',
-      headers: { 'Authorization': 'Bearer ' + getToken() }
-    }).then((res: any) => {
-      const isBlob = blobValidate(res.data)
-      if (isBlob) {
-        const blob = new Blob([res.data], { type: 'application/zip' })
-        this.saveAs(blob, name)
-      } else {
-        this.printErrMsg(res.data)
-      }
-      downloadLoadingInstance.close()
-    }).catch((r: any) => {
-      console.error(r)
-      ElMessage.error('下载文件出现错误，请联系管理员！')
-      downloadLoadingInstance.close()
-    })
+    const [path, query = ''] = url.split('?')
+    const params: Record<string, string> = {}
+    for (const pair of query.split('&')) {
+      if (!pair) continue
+      const [key, value = ''] = pair.split('=')
+      params[decodeURIComponent(key)] = decodeURIComponent(value)
+    }
+    return downloadBlob(path, params, name)
   },
   saveAs(text: Blob, name: string, opts?: any) {
     saveAs(text, name, opts)
-  },
-  async printErrMsg(data: any) {
-    const resText = await data.text()
-    const rspObj = JSON.parse(resText)
-    const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default']
-    ElMessage.error(errMsg)
   }
 }

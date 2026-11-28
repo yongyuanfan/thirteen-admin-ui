@@ -7,7 +7,7 @@
                   v-for="item in typeOptions"
                   :key="item.dictId"
                   :label="item.dictName"
-                  :value="item.dictType"
+                  :value="item.dictType ?? ''"
                />
             </el-select>
          </el-form-item>
@@ -52,7 +52,7 @@
                plain
                :icon="resolveIcon('pencil')"
                :disabled="single"
-               @click="handleUpdate"
+               @click="handleUpdate()"
                v-hasPermi="['system:dict:edit']"
             >修改</el-button>
          </el-col>
@@ -62,7 +62,7 @@
                plain
                :icon="resolveIcon('trash-2')"
                :disabled="multiple"
-               @click="handleDelete"
+               @click="handleDelete()"
                v-hasPermi="['system:dict:remove']"
             >删除</el-button>
          </el-col>
@@ -186,7 +186,7 @@ interface ListClassOption {
   label: string
 }
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const { sys_normal_disable } = useDict("sys_normal_disable")
 
 const dataList = ref<SysDictData[]>([])
@@ -241,17 +241,23 @@ function getTypes(dictId: number) {
 /** 查询字典类型列表 */
 function getTypeList() {
   getDictOptionselect().then(response => {
-    typeOptions.value = response.data
+    typeOptions.value = response.data ?? []
   })
 }
 
 /** 查询字典数据列表 */
+let listRequestSeq = 0
+
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   listData(queryParams.value).then(response => {
     dataList.value = response.rows
     total.value = response.total
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 

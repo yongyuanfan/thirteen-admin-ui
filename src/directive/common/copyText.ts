@@ -16,6 +16,9 @@ export default {
       el.addEventListener("click", handler)
       ;(el as any).$destroyCopy = () => el.removeEventListener("click", handler)
     }
+  },
+  unmounted(el: HTMLElement) {
+    ;(el as any).$destroyCopy?.()
   }
 }
 

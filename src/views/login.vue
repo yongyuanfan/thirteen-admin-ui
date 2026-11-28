@@ -84,7 +84,7 @@
           </el-form-item>
 
           <div class="login-form__meta">
-            <el-checkbox v-model="loginForm.rememberMe">记住密码</el-checkbox>
+            <el-checkbox v-model="loginForm.rememberMe">记住账号</el-checkbox>
             <router-link v-if="register" class="login-link" to="/register">立即注册</router-link>
           </div>
 
@@ -113,7 +113,6 @@
 <script setup lang="ts">
 import { getCodeImg } from "@/api/login"
 import Cookies from "js-cookie"
-import { encrypt, decrypt } from "@/utils/jsencrypt"
 import useUserStore from '@/store/modules/user'
 import useSettingsStore from '@/store/modules/settings'
 import defaultSettings from '@/settings'
@@ -128,7 +127,7 @@ const userStore = useUserStore()
 const settingsStore = useSettingsStore()
 const route = useRoute()
 const router = useRouter()
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 
 /** 登录页主题：默认亮色，独立记忆用户选择 */
 const isLoginDark = ref(localStorage.getItem(LOGIN_THEME_KEY) === 'dark')
@@ -148,8 +147,8 @@ function toggleLoginTheme(): void {
 applyLoginTheme(isLoginDark.value)
 
 const loginForm = ref<LoginForm>({
-  username: "admin",
-  password: "admin123",
+  username: "",
+  password: "",
   rememberMe: false,
   code: "",
   uuid: ""
@@ -176,9 +175,8 @@ function handleLogin(): void {
     if (valid) {
       loading.value = true
       if (loginForm.value.rememberMe) {
-        Cookies.set("username", loginForm.value.username, { expires: 30 })
-        Cookies.set("password", encrypt(loginForm.value.password), { expires: 30 })
-        Cookies.set("rememberMe", loginForm.value.rememberMe, { expires: 30 })
+        Cookies.set("username", loginForm.value.username, { expires: 30, sameSite: 'strict', secure: location.protocol === 'https:' })
+        Cookies.set("rememberMe", "true", { expires: 30, sameSite: 'strict', secure: location.protocol === 'https:' })
       } else {
         Cookies.remove("username")
         Cookies.remove("password")
@@ -192,12 +190,13 @@ function handleLogin(): void {
           }
           return acc
         }, {})
-        router.push({ path: redirect.value || "/", query: otherQueryParams })
+        return router.push({ path: redirect.value || "/", query: otherQueryParams })
       }).catch(() => {
-        loading.value = false
         if (captchaEnabled.value) {
           getCode()
         }
+      }).finally(() => {
+        loading.value = false
       })
     }
   })
@@ -215,13 +214,15 @@ function getCode(): void {
 
 function getCookie(): void {
   const username = Cookies.get("username")
-  const password = Cookies.get("password")
   const rememberMe = Cookies.get("rememberMe")
   loginForm.value = {
+    ...loginForm.value,
     username: username === undefined ? loginForm.value.username : username,
-    password: password === undefined ? loginForm.value.password : decrypt(password),
-    rememberMe: rememberMe === undefined ? false : Boolean(rememberMe)
+    password: "",
+    rememberMe: rememberMe === undefined ? false : rememberMe === "true"
   }
+  // 旧版本曾把可逆加密后的密码写入 Cookie，这里主动清理。
+  Cookies.remove("password")
 }
 
 getCode()
@@ -229,7 +230,6 @@ getCookie()
 </script>
 
 <style lang="scss" scoped>
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap');
 
 .login {
   /* 默认亮色 */

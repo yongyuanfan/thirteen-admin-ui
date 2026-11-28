@@ -1,45 +1,54 @@
+import { ref } from 'vue'
 import Cookies from 'js-cookie'
 
 const TokenKey = 'Admin-Token'
-const RefreshTokenKey = 'Admin-Refresh-Token'
+const LegacyRefreshTokenKey = 'Admin-Refresh-Token'
+const LoggedOutKey = 'thirteen-logged-out'
 
-function cookieOptions(expiresInSeconds?: number) {
-  if (expiresInSeconds == null || expiresInSeconds <= 0) {
-    return undefined
-  }
-  return { expires: new Date(Date.now() + expiresInSeconds * 1000) }
+export function markLoggedOut(): void {
+  localStorage.setItem(LoggedOutKey, '1')
 }
+
+export function clearLoggedOut(): void {
+  localStorage.removeItem(LoggedOutKey)
+}
+
+export function isLoggedOut(): boolean {
+  return localStorage.getItem(LoggedOutKey) === '1'
+}
+
+// access token 只保存在内存中，避免被 XSS 从 Cookie/localStorage 读取。
+// 页面刷新后由服务端 HttpOnly refresh cookie 换发新的 access token。
+const accessToken = ref<string | undefined>(undefined)
 
 export function getToken(): string | undefined {
-  return Cookies.get(TokenKey)
+  if (accessToken.value) return accessToken.value
+  // 兼容旧版本遗留的 access cookie，读取后立即清理。
+  const legacy = Cookies.get(TokenKey)
+  if (legacy) {
+    accessToken.value = legacy
+    Cookies.remove(TokenKey)
+  }
+  return accessToken.value
 }
 
-export function setToken(token: string, expiresIn?: number): string | undefined {
-  return Cookies.set(TokenKey, token, cookieOptions(expiresIn))
-}
-
-export function removeToken(): void {
+export function setToken(token: string, _expiresIn?: number): void {
+  accessToken.value = token
   Cookies.remove(TokenKey)
 }
 
-export function getRefreshToken(): string | undefined {
-  return Cookies.get(RefreshTokenKey)
+export function removeToken(): void {
+  accessToken.value = undefined
+  Cookies.remove(TokenKey)
 }
 
-export function setRefreshToken(token: string, expiresIn?: number): string | undefined {
-  return Cookies.set(RefreshTokenKey, token, cookieOptions(expiresIn))
-}
-
-export function removeRefreshToken(): void {
-  Cookies.remove(RefreshTokenKey)
-}
-
-export function setAuthTokens(access: string, refresh: string, expiresIn?: number, refreshExpiresIn?: number): void {
-  setToken(access, expiresIn)
-  setRefreshToken(refresh, refreshExpiresIn)
+export function setAuthTokens(access: string, _refresh?: string, _expiresIn?: number, _refreshExpiresIn?: number): void {
+  setToken(access)
 }
 
 export function clearAuthTokens(): void {
   removeToken()
-  removeRefreshToken()
+  // 清理旧版本由 JS 写入的 refresh/password cookie；新版本 refresh 由服务端 HttpOnly 管理。
+  Cookies.remove(LegacyRefreshTokenKey)
+  Cookies.remove('password')
 }

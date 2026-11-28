@@ -16,6 +16,19 @@ import cache from '@/plugins/cache'
 const pwdChrType: Ref<string> = ref(cache.session.get('pwrChrtype') || '0')
 
 // 各类型对应的正则、错误提示
+function validateStrongPassword(_rule: any, value: string, callback: (error?: Error) => void): void {
+  if (!value) {
+    callback(new Error('密码不能为空'))
+    return
+  }
+  const classes = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((pattern) => pattern.test(value)).length
+  if (classes < 3) {
+    callback(new Error('密码需包含大写字母、小写字母、数字、特殊字符中的至少三类'))
+    return
+  }
+  callback()
+}
+
 const PWD_RULES: Record<string, { pattern: RegExp; message: string }> = {
   '0': { pattern: /^[^<>"'|\\]+$/, message: '密码不能包含非法字符：< > " \' \\ |' },
   '1': { pattern: /^[0-9]+$/, message: '密码只能为数字（0-9）' },
@@ -30,18 +43,23 @@ export function usePasswordRule() {
     const rule = PWD_RULES[pwdChrType.value] || PWD_RULES['0']
     return [
       { required: true, message: '密码不能为空', trigger: 'blur' },
-      { min: 6, max: 20, message: '密码长度必须介于 6 和 20 之间', trigger: 'blur' },
-      { pattern: rule.pattern, message: rule.message, trigger: 'blur' }
+      { min: 8, max: 32, message: '密码长度必须介于 8 和 32 之间', trigger: 'blur' },
+      { pattern: rule.pattern, message: rule.message, trigger: 'blur' },
+      { validator: validateStrongPassword, trigger: 'blur' }
     ]
   })
   // 校验prompt的inputValidator函数
   const pwdPromptValidator = (value: string) => {
     const rule = PWD_RULES['0']
-    if (!value || value.length < 6 || value.length > 20) {
-      return '密码长度必须介于 6 和 20 之间'
+    if (!value || value.length < 8 || value.length > 32) {
+      return '密码长度必须介于 8 和 32 之间'
     }
     if (!rule.pattern.test(value)) {
       return rule.message
+    }
+    const classes = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((pattern) => pattern.test(value)).length
+    if (classes < 3) {
+      return '密码需包含大写字母、小写字母、数字、特殊字符中的至少三类'
     }
   }
   // 个人中心密码校验
@@ -49,8 +67,9 @@ export function usePasswordRule() {
     const rule = PWD_RULES[pwdChrType.value] || PWD_RULES['0']
     return [
       { required: true, message: '新密码不能为空', trigger: 'blur' },
-      { min: 6, max: 20, message: '新密码长度必须介于 6 和 20 之间', trigger: 'blur' },
-      { pattern: rule.pattern, message: rule.message, trigger: 'blur' }
+      { min: 8, max: 32, message: '新密码长度必须介于 8 和 32 之间', trigger: 'blur' },
+      { pattern: rule.pattern, message: rule.message, trigger: 'blur' },
+      { validator: validateStrongPassword, trigger: 'blur' }
     ]
   })
   // 注册页面密码校验
@@ -58,8 +77,9 @@ export function usePasswordRule() {
     const rule = PWD_RULES['0']
     return [
       { required: true, message: '请输入您的密码', trigger: 'blur' },
-      { min: 6, max: 20, message: '用户密码长度必须介于 6 和 20 之间', trigger: 'blur' },
-      { pattern: rule.pattern, message: rule.message, trigger: 'blur' }
+      { min: 8, max: 32, message: '用户密码长度必须介于 8 和 32 之间', trigger: 'blur' },
+      { pattern: rule.pattern, message: rule.message, trigger: 'blur' },
+      { validator: validateStrongPassword, trigger: 'blur' }
     ]
   })
 

@@ -201,6 +201,7 @@ const useTagsViewStore = defineStore(
         return new Promise<View[]>(resolve => {
           const index = this.visitedViews.findIndex((v: any) => v.path === view.path)
           if (index === -1) {
+            resolve([...this.visitedViews])
             return
           }
           this.visitedViews = this.visitedViews.filter((item: any, idx: number) => {
@@ -228,6 +229,7 @@ const useTagsViewStore = defineStore(
         return new Promise<View[]>(resolve => {
           const index = this.visitedViews.findIndex((v: any) => v.path === view.path)
           if (index === -1) {
+            resolve([...this.visitedViews])
             return
           }
           this.visitedViews = this.visitedViews.filter((item: any, idx: number) => {

@@ -65,6 +65,7 @@ interface Particle {
 let timer: ReturnType<typeof setInterval> | null = null
 let animationId: number | null = null
 let particles: Particle[] = []
+let removeResizeListener: (() => void) | null = null
 
 const onAvatarError = (e: Event) => {
   (e.target as HTMLImageElement).src = defAva
@@ -121,12 +122,14 @@ const initParticles = () => {
   const canvas = particleCanvas.value
   if (!canvas) return
   const ctx = canvas.getContext('2d')
+  if (!ctx) return
   const resize = () => {
     canvas.width = window.innerWidth
     canvas.height = window.innerHeight
   }
   resize()
   window.addEventListener('resize', resize)
+  removeResizeListener = () => window.removeEventListener('resize', resize)
 
   particles = Array.from({ length: 80 }, () => ({
     x: Math.random() * canvas.width,
@@ -177,6 +180,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (timer !== null) clearInterval(timer)
   if (animationId !== null) cancelAnimationFrame(animationId)
+  if (removeResizeListener) removeResizeListener()
 })
 </script>
 

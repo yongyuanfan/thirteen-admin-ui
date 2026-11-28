@@ -32,7 +32,7 @@
                type="primary"
                plain
                :icon="resolveIcon('plus')"
-               @click="handleAdd"
+               @click="handleAdd()"
                v-hasPermi="['system:dept:add']"
             >新增</el-button>
          </el-col>
@@ -98,7 +98,7 @@
                      <el-tree-select
                         v-model="form.parentId"
                         :data="deptOptions"
-                        :props="{ value: 'deptId', label: 'deptName', children: 'children' }"
+                        :props="{ label: 'deptName', children: 'children' }"
                         value-key="deptId"
                         placeholder="选择上级部门"
                         check-strictly
@@ -157,8 +157,9 @@
 import { listDept, getDept, delDept, addDept, updateDept, updateDeptSort, listDeptExcludeChild } from "@/api/system/dept"
 import type { SysDept, DeptQueryParams } from '@/types/api/system/dept'
 import type { TreeSelect } from '@/types/api/common'
+import type { FormRules } from 'element-plus'
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const { sys_normal_disable } = useDict("sys_normal_disable")
 
 const deptList = ref<any[]>([])
@@ -183,18 +184,24 @@ const data = reactive({
     orderNum: [{ required: true, message: "显示排序不能为空", trigger: "blur" }],
     email: [{ type: "email", message: "请输入正确的邮箱地址", trigger: ["blur", "change"] }],
     phone: [{ pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: "请输入正确的手机号码", trigger: "blur" }]
-  },
+  } as FormRules,
 })
 
 const { queryParams, form, rules } = toRefs(data)
 
 /** 查询部门列表 */
+let listRequestSeq = 0
+
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   listDept(queryParams.value).then(response => {
     deptList.value = proxy.handleTree(response.data, "deptId")
     recordOriginalOrders(deptList.value)
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 
@@ -289,7 +296,7 @@ function submitForm() {
 /** 递归记录原始排序 */
 function recordOriginalOrders(list: SysDept[]) {
   list.forEach(item => {
-    originalOrders.value[item.deptId] = item.orderNum
+    originalOrders.value[item.deptId!] = item.orderNum!
     if (item.children && item.children.length) {
       recordOriginalOrders(item.children)
     }

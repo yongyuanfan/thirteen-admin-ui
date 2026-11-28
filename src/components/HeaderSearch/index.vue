@@ -78,6 +78,7 @@
 
 <script setup lang="ts">
 import Fuse from 'fuse.js'
+import { escapeHtml } from '@/utils/sanitize'
 import { getNormalPath } from '@/utils/thirteen'
 import { isHttp } from '@/utils/validate'
 import useSettingsStore from '@/store/modules/settings'
@@ -128,7 +129,7 @@ function change(val: SearchItem): void {
   if (isHttp(p)) {
     // http(s):// 路径新窗口打开
     const pindex = p.indexOf("http")
-    window.open(p.substr(pindex, p.length), "_blank")
+    window.open(p.substr(pindex, p.length), "_blank", "noopener,noreferrer")
   } else {
     if (query) {
       router.push({ path: p, query: JSON.parse(query) })
@@ -226,10 +227,11 @@ function selectActiveResult(): void {
 
 function highlightText(text: string): string {
   if (!text) return ''
-  if (!search.value) return text
-  const keyword = escapeRegExp(search.value)
+  const safeText = escapeHtml(text)
+  if (!search.value) return safeText
+  const keyword = escapeRegExp(escapeHtml(search.value))
   const reg = new RegExp(`(${keyword})`, 'gi')
-  return text.replace(reg, '<span class="highlight">$1</span>')
+  return safeText.replace(reg, '<span class="highlight">$1</span>')
 }
 
 function escapeRegExp(str: string): string {

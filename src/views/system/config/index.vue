@@ -61,7 +61,7 @@
                plain
                :icon="resolveIcon('pencil')"
                :disabled="single"
-               @click="handleUpdate"
+               @click="handleUpdate()"
                v-hasPermi="['system:config:edit']"
             >修改</el-button>
          </el-col>
@@ -71,7 +71,7 @@
                plain
                :icon="resolveIcon('trash-2')"
                :disabled="multiple"
-               @click="handleDelete"
+               @click="handleDelete()"
                v-hasPermi="['system:config:remove']"
             >删除</el-button>
          </el-col>
@@ -168,7 +168,7 @@
 import type { SysConfig, ConfigQueryParams } from '@/types/api/system/config'
 import { listConfig, getConfig, delConfig, addConfig, updateConfig, refreshCache } from "@/api/system/config"
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const { sys_yes_no } = useDict("sys_yes_no")
 
 const configList = ref<SysConfig[]>([])
@@ -201,12 +201,18 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data)
 
 /** 查询参数列表 */
+let listRequestSeq = 0
+
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   listConfig(proxy.addDateRange(queryParams.value, dateRange.value)).then(response => {
     configList.value = response.rows
     total.value = response.total
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 
@@ -257,11 +263,11 @@ function handleAdd() {
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row: SysConfig) {
+function handleUpdate(row?: SysConfig) {
   reset()
-  const configId = row.configId || ids.value[0]
+  const configId = row?.configId || ids.value[0]
   getConfig(configId).then(response => {
-    form.value = response.data
+    form.value = response.data!
     open.value = true
     title.value = "修改参数"
   })
@@ -289,8 +295,8 @@ function submitForm() {
 }
 
 /** 删除按钮操作 */
-function handleDelete(row: SysConfig) {
-  const configIds = row.configId || ids.value
+function handleDelete(row?: SysConfig) {
+  const configIds = row?.configId || ids.value
   proxy.$modal.confirm('是否确认删除参数编号为"' + configIds + '"的数据项？').then(function () {
     return delConfig(configIds)
   }).then(() => {

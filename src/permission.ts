@@ -2,7 +2,7 @@ import router from './router'
 import { ElMessage } from 'element-plus'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
-import { getToken, getRefreshToken } from '@/utils/auth'
+import { getToken, isLoggedOut } from '@/utils/auth'
 import { isHttp, isPathMatch } from '@/utils/validate'
 import { isRelogin, ensureAccessToken } from '@/utils/request'
 import useUserStore from '@/store/modules/user'
@@ -22,7 +22,8 @@ router.beforeEach(async (to, from) => {
   NProgress.start()
   if (getToken()) {
     to.meta.title && useSettingsStore().setTitle(to.meta.title as string)
-    const isLock = useLockStore().isLock
+    const isLock = useLockStore().isLock || localStorage.getItem('screen-lock') === 'true'
+
     if (to.path === '/login') {
       NProgress.done()
       return { path: '/' }
@@ -63,7 +64,8 @@ router.beforeEach(async (to, from) => {
     return true
   } else {
     // 没有 access：若仍有 refresh，先静默续期再放行
-    if (!isWhiteList(to.path) && getRefreshToken()) {
+    if (!isWhiteList(to.path) && !isLoggedOut()) {
+      // access token 只在内存中；页面刷新后尝试用 HttpOnly refresh cookie 换发。
       const token = await ensureAccessToken()
       if (token) {
         return { ...to, replace: true }

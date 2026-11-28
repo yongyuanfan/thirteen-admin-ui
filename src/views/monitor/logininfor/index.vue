@@ -58,7 +58,7 @@
                plain
                :icon="resolveIcon('trash-2')"
                :disabled="multiple"
-               @click="handleDelete"
+               @click="handleDelete()"
                v-hasPermi="['monitor:logininfor:remove']"
             >删除</el-button>
          </el-col>
@@ -128,7 +128,7 @@
 import { list, delLogininfor, cleanLogininfor, unlockLogininfor } from "@/api/monitor/logininfor"
 import type { SysLogininfor, LogininforQueryParams } from '@/types/api/monitor/logininfor'
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const { sys_common_status } = useDict("sys_common_status")
 
 const logininforList = ref<SysLogininfor[]>([])
@@ -140,7 +140,7 @@ const multiple = ref<boolean>(true)
 const selectName = ref<string[]>([])
 const total = ref<number>(0)
 const dateRange = ref<string[]>([])
-const defaultSort = ref({ prop: "loginTime", order: "descending" })
+const defaultSort = ref<{ prop: string; order: 'ascending' | 'descending' }>({ prop: "loginTime", order: "descending" })
 
 // 查询参数
 const queryParams = ref<LogininforQueryParams>({
@@ -153,13 +153,19 @@ const queryParams = ref<LogininforQueryParams>({
   isAsc: undefined
 })
 
+let listRequestSeq = 0
+
 /** 查询登录日志列表 */
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   list(proxy.addDateRange(queryParams.value, dateRange.value)).then(response => {
     logininforList.value = response.rows
     total.value = response.total
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 
@@ -217,7 +223,7 @@ function handleClean() {
 function handleUnlock() {
   const username = selectName.value
   proxy.$modal.confirm('是否确认解锁用户"' + username + '"数据项?').then(function () {
-    return unlockLogininfor(username)
+    return unlockLogininfor(username.join(','))
   }).then(() => {
     proxy.$modal.msgSuccess("用户" + username + "解锁成功")
   }).catch(() => {})

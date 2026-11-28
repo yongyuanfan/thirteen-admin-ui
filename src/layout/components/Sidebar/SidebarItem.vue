@@ -28,14 +28,33 @@
 </template>
 
 <script setup lang="ts">
+import type { PropType } from 'vue'
 import { isExternal } from '@/utils/validate'
 import AppLink from './Link.vue'
 import { getNormalPath } from '@/utils/thirteen'
 
+interface SidebarRoute {
+  path: string
+  query?: string
+  hidden?: boolean
+  alwaysShow?: boolean
+  noShowingChildren?: boolean
+  children?: SidebarRoute[]
+  meta?: {
+    title?: string
+    icon?: string
+    link?: string
+    affix?: boolean
+    activeMenu?: string
+    noCache?: boolean
+  }
+  [key: string]: any
+}
+
 const props = defineProps({
   // route object
   item: {
-    type: Object,
+    type: Object as PropType<SidebarRoute>,
     required: true
   },
   isNest: {
@@ -48,7 +67,7 @@ const props = defineProps({
   }
 })
 
-const onlyOneChild = ref({})
+const onlyOneChild = ref<any>({})
 
 function hasOneShowingChild(children: any[] = [], parent: any) {
   if (!children) {
@@ -76,6 +95,8 @@ function hasOneShowingChild(children: any[] = [], parent: any) {
   return false
 }
 
+function resolvePath(routePath: string): string
+function resolvePath(routePath: string, routeQuery: string): string | { path: string; query: Record<string, any> }
 function resolvePath(routePath: string, routeQuery?: string): string | { path: string; query: Record<string, any> } {
   if (isExternal(routePath)) {
     return routePath
@@ -90,8 +111,8 @@ function resolvePath(routePath: string, routeQuery?: string): string | { path: s
   return getNormalPath(props.basePath + '/' + routePath)
 }
 
-function hasTitle(title: string): string {
-  if (title.length > 5) {
+function hasTitle(title?: string): string {
+  if (title && title.length > 5) {
     return title
   } else {
     return ""

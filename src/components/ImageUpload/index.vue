@@ -102,7 +102,7 @@ const props = defineProps({
   }
 })
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const emit = defineEmits()
 const number = ref(0)
 const uploadList = ref<UploadImageItem[]>([])
@@ -110,7 +110,7 @@ const dialogImageUrl = ref("")
 const dialogVisible = ref(false)
 const baseUrl = import.meta.env.VITE_APP_BASE_API
 const uploadImgUrl = ref(import.meta.env.VITE_APP_BASE_API + props.action)
-const headers = ref({ Authorization: "Bearer " + getToken() })
+const headers = computed(() => ({ Authorization: 'Bearer ' + (getToken() || '') }))
 const fileList = ref<UploadImageItem[]>([])
 const showTip = computed(
   () => props.isShowTip && (props.fileType || props.fileSize)
@@ -238,13 +238,15 @@ function listToString(list: UploadImageItem[], separator?: string): string {
   return strs != "" ? strs.substr(0, strs.length - 1) : ""
 }
 
+let sortableInstance: Sortable | null = null
+
 // 初始化拖拽排序
 onMounted(() => {
   if (props.drag && !props.disabled) {
     nextTick(() => {
       const element = proxy.$refs.imageUpload?.$el?.querySelector('.el-upload-list') as HTMLElement
       if (element) {
-        Sortable.create(element, {
+        sortableInstance = Sortable.create(element, {
           onEnd: (evt: any) => {
             const movedItem = fileList.value.splice(evt.oldIndex, 1)[0]
             fileList.value.splice(evt.newIndex, 0, movedItem)
@@ -254,6 +256,11 @@ onMounted(() => {
       }
     })
   }
+})
+
+onBeforeUnmount(() => {
+  sortableInstance?.destroy()
+  sortableInstance = null
 })
 </script>
 

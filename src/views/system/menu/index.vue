@@ -32,7 +32,7 @@
                type="primary"
                plain
                :icon="resolveIcon('plus')"
-               @click="handleAdd"
+               @click="handleAdd()"
                v-hasPermi="['system:menu:add']"
             >新增</el-button>
          </el-col>
@@ -109,7 +109,7 @@
                      <el-tree-select
                         v-model="form.parentId"
                         :data="menuOptions"
-                        :props="{ value: 'menuId', label: 'menuName', children: 'children' }"
+                        :props="{ label: 'menuName', children: 'children' }"
                         value-key="menuId"
                         placeholder="选择上级菜单"
                         check-strictly
@@ -309,8 +309,9 @@
 import { addMenu, delMenu, getMenu, listMenu, updateMenu, updateMenuSort, } from "@/api/system/menu"
 import IconSelect from "@/components/IconSelect/index.vue"
 import type { SysMenu, MenuQueryParams } from '@/types/api/system/menu'
+import type { FormRules } from 'element-plus'
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const { sys_show_hide, sys_normal_disable } = useDict("sys_show_hide", "sys_normal_disable")
 
 const menuList = ref<any[]>([])
@@ -334,18 +335,24 @@ const data = reactive({
     menuName: [{ required: true, message: "菜单名称不能为空", trigger: "blur" }],
     orderNum: [{ required: true, message: "菜单顺序不能为空", trigger: "blur" }],
     path: [{ required: true, message: "路由地址不能为空", trigger: "blur" }]
-  },
+  } as FormRules,
 })
 
 const { queryParams, form, rules } = toRefs(data)
 
 /** 查询菜单列表 */
+let listRequestSeq = 0
+
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   listMenu(queryParams.value).then(response => {
     menuList.value = proxy.handleTree(response.data, "menuId")
     recordOriginalOrders(menuList.value)
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 
@@ -460,7 +467,7 @@ function submitForm() {
 /** 递归记录原始排序 */
 function recordOriginalOrders(list: SysMenu[]) {
   list.forEach(item => {
-    originalOrders.value[item.menuId] = item.orderNum
+    originalOrders.value[item.menuId!] = item.orderNum!
     if (item.children && item.children.length) {
       recordOriginalOrders(item.children)
     }

@@ -144,7 +144,7 @@ import { listJobLog, delJobLog, cleanJobLog } from "@/api/monitor/jobLog"
 import type { SysJobLog, JobLogQueryParams } from '@/types/api/monitor/jobLog'
 import type { SysJob } from '@/types/api/monitor/job'
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const { sys_common_status, sys_job_group } = useDict("sys_common_status", "sys_job_group")
 
 const jobLogList = ref<SysJobLog[]>([])
@@ -170,13 +170,19 @@ const data = reactive({
 
 const { queryParams, form } = toRefs(data)
 
+let listRequestSeq = 0
+
 /** 查询调度日志列表 */
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   listJobLog(proxy.addDateRange(queryParams.value, dateRange.value)).then(response => {
     jobLogList.value = response.rows
     total.value = response.total
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 
@@ -245,6 +251,8 @@ function handleExport() {
       queryParams.value.jobName = response.data!.jobName
       queryParams.value.jobGroup = response.data!.jobGroup
       getList()
+    }).catch(() => {
+      loading.value = false
     })
   } else {
     getList()

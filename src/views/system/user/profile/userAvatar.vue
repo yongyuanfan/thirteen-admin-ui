@@ -65,7 +65,7 @@ import { uploadAvatar } from "@/api/system/user"
 import useUserStore from "@/store/modules/user"
 
 const userStore = useUserStore()
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 
 const open = ref<boolean>(false)
 const visible = ref<boolean>(false)
@@ -93,8 +93,10 @@ function modalOpened() {
   visible.value = true
 }
 
-/** 覆盖默认上传行为 */
-function requestUpload() {}
+/** 覆盖默认上传行为（不发起真实请求） */
+function requestUpload(): XMLHttpRequest {
+  return new XMLHttpRequest()
+}
 
 /** 向左旋转 */
 function rotateLeft() {

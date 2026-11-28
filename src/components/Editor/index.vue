@@ -27,19 +27,17 @@
 </template>
 
 <script setup lang="ts">
-import axios from 'axios'
 import { QuillEditor } from "@vueup/vue-quill"
 import "@vueup/vue-quill/dist/vue-quill.snow.css"
 import { getToken } from "@/utils/auth"
+import request from '@/utils/request'
 import type { UploadFileResult } from '@/types/api/common'
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 
 const quillEditorRef = ref()
 const uploadUrl = ref(import.meta.env.VITE_APP_BASE_API + "/common/upload") // 上传的图片服务器地址
-const headers = ref({
-  Authorization: "Bearer " + getToken()
-})
+const headers = computed(() => ({ Authorization: 'Bearer ' + (getToken() || '') }))
 
 const props = defineProps({
   /* 编辑器的内容 */
@@ -108,7 +106,7 @@ const styles = computed(() => {
 })
 
 const content = ref("")
-watch(() => props.modelValue, (v: string) => {
+watch(() => props.modelValue, (v?: string) => {
   if (v !== content.value) {
     content.value = v == undefined ? "<p></p>" : v
   }
@@ -151,7 +149,7 @@ function handleBeforeUpload(file: File) {
 }
 
 // 上传成功处理
-function handleUploadSuccess(res: UploadFileResult, file: File) {
+function handleUploadSuccess(res: UploadFileResult) {
   // 如果上传成功
   if (res.code == 200) {
     // 获取富文本实例
@@ -190,8 +188,8 @@ function handlePasteCapture(e: ClipboardEvent) {
 function insertImage(file: File) {
   const formData = new FormData()
   formData.append("file", file)
-  axios.post(uploadUrl.value, formData, { headers: { "Content-Type": "multipart/form-data", Authorization: headers.value.Authorization } }).then((res: { data: UploadFileResult }) => {
-    handleUploadSuccess(res.data as UploadFileResult, file)
+  request.post('/common/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then((res: any) => {
+    handleUploadSuccess(res as UploadFileResult)
   })
 }
 </script>

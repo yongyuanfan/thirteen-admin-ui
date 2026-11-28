@@ -8,10 +8,11 @@ const thirteenAdminUrl = 'http://localhost:8080'
 // https://vitejs.dev/config/
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd())
-  const { VITE_APP_ENV } = env
+  const { VITE_APP_ENV, VITE_APP_BASE } = env
   return {
+    esbuild: command === 'build' ? { drop: ['console', 'debugger'] } : undefined,
     // 部署路径：根路径用 '/'；若挂在子路径如 /admin/，则设置 base 为 '/admin/'
-    base: VITE_APP_ENV === 'production' ? '/' : '/',
+    base: VITE_APP_BASE || '/',
     plugins: createVitePlugins(env, command === 'build'),
     resolve: {
       // https://cn.vitejs.dev/config/#resolve-alias
@@ -30,12 +31,20 @@ export default defineConfig(({ mode, command }) => {
       sourcemap: command === 'build' ? false : 'inline',
       outDir: 'dist',
       assetsDir: 'assets',
-      chunkSizeWarningLimit: 2000,
+      chunkSizeWarningLimit: 1000,
       rollupOptions: {
         output: {
           chunkFileNames: 'static/js/[name]-[hash].js',
           entryFileNames: 'static/js/[name]-[hash].js',
-          assetFileNames: 'static/[ext]/[name]-[hash].[ext]'
+          assetFileNames: 'static/[ext]/[name]-[hash].[ext]',
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return
+            if (id.includes('element-plus')) return 'element-plus'
+            if (id.includes('echarts') || id.includes('zrender')) return 'echarts'
+            if (id.includes('@vueup/vue-quill') || id.includes('/quill/')) return 'quill'
+            if (id.includes('/vue/') || id.includes('vue-router') || id.includes('pinia')) return 'vue'
+            return 'vendor'
+          }
         }
       }
     },

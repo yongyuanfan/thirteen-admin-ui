@@ -18,7 +18,14 @@ export interface RoleQueryParams extends PageDomain {
 /** 批量授权用户参数 */
 export interface AuthUserSelectParams {
   roleId: number;
-  userIds: number[];
+  /** 逗号分隔的用户ID */
+  userIds: string;
+}
+
+/** 携带选中标记的角色信息 */
+export interface SysRoleWithFlag extends SysRole {
+  /** 用户是否已拥有此角色 */
+  flag?: boolean;
 }
 
 /** 用户和角色关联信息 */
@@ -33,8 +40,8 @@ export interface SysUserRole {
 export interface SysUserRoles {
   /** 用户编号 */
   userId?: number;
-  /** 角色编号组 */
-  roleIds?: number[];
+  /** 角色编号组（逗号分隔） */
+  roleIds?: string;
 }
 
 

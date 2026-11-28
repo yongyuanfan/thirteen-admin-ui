@@ -42,7 +42,7 @@
         </div>
 
         <div class="notice-body">
-          <div v-if="hasContent" class="notice-content" v-html="detail.noticeContent" />
+          <div v-if="hasContent" class="notice-content" v-html="safeContent" />
           <div v-else class="notice-empty notice-empty--inner">
             <Icon name="file-text"  /> 暂无内容
           </div>
@@ -54,21 +54,21 @@
 
 <script setup lang="ts">
 import { getNotice } from '@/api/system/notice'
+import { sanitizeHtml } from '@/utils/sanitize'
 import type { SysNotice } from '@/types/api/system/notice'
 
 const visible = ref<boolean>(false)
 const loading = ref<boolean>(false)
-const detail: Ref<SysNotice | null> = ref<SysNotice | null>(null)
+const detail: Ref<SysNotice | null | undefined> = ref<SysNotice | null | undefined>(null)
 
 const isStatusNormal = computed<boolean>(() => {
   const status = detail.value && detail.value.status
-  return status === '0' || status === 0
+  return String(status) === '0'
 })
 
-const hasContent = computed<boolean>(() => {
-  const content = detail.value && detail.value.noticeContent
-  return content != null && String(content).trim() !== ''
-})
+const safeContent = computed<string>(() => sanitizeHtml(String(detail.value?.noticeContent ?? '')))
+
+const hasContent = computed<boolean>(() => safeContent.value.trim() !== '')
 
 function open(payload: any) {
   let id = null

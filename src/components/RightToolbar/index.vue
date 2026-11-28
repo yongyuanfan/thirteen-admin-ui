@@ -7,7 +7,7 @@
       <el-tooltip class="item" effect="dark" content="刷新" placement="top">
         <el-button circle :icon="resolveIcon('refresh-cw')" @click="refresh()" />
       </el-tooltip>
-      <el-tooltip class="item" effect="dark" content="显隐列" placement="top" v-if="Object.keys(columns).length > 0">
+      <el-tooltip class="item" effect="dark" content="显隐列" placement="top" v-if="Object.keys(columnsMap).length > 0">
         <el-button circle :icon="resolveIcon('menu')" @click="showColumn()" v-if="showColumnsType == 'transfer'"/>
         <el-dropdown trigger="click" :hide-on-click="false" style="padding-left: 12px" v-if="showColumnsType == 'checkbox'">
           <el-button circle :icon="resolveIcon('menu')" />
@@ -18,7 +18,7 @@
                 <el-checkbox :indeterminate="isIndeterminate" v-model="isChecked" @change="toggleCheckAll"> 列展示 </el-checkbox>
               </el-dropdown-item>
               <div class="check-line"></div>
-              <template v-for="(item, key) in columns" :key="item.key">
+              <template v-for="(item, key) in columnsMap" :key="key">
                 <el-dropdown-item>
                   <el-checkbox v-model="item.visible" @change="checkboxChange($event, key)" :label="item.label" />
                 </el-dropdown-item>
@@ -40,8 +40,11 @@
 </template>
 
 <script setup lang="ts">
+import type { PropType } from 'vue'
 import cache from '@/plugins/cache'
 import type { TableShowColumns } from '@/types/api/common'
+
+type ColumnMap = Record<string, TableShowColumns>
 
 const props = defineProps({
   /* 是否显示检索条件 */
@@ -51,7 +54,7 @@ const props = defineProps({
   },
   /* 显隐列信息（数组格式、对象格式） */
   columns: {
-    type: [Array, Object],
+    type: [Array, Object] as PropType<TableShowColumns[] | ColumnMap>,
     default: () => ({})
   },
   /* 是否显示检索图标 */
@@ -93,16 +96,28 @@ const style = computed(() => {
   return ret
 })
 
+// 统一为对象格式，模板与内部逻辑只处理一种结构
+const columnsMap = computed<ColumnMap>(() => {
+  if (Array.isArray(props.columns)) {
+    const map: ColumnMap = {}
+    props.columns.forEach((col: TableShowColumns, index: number) => {
+      map[String(index)] = col
+    })
+    return map
+  }
+  return props.columns
+})
+
 // 是否全选/半选 状态
 const isChecked = computed({
-  get: () => Array.isArray(props.columns) ? props.columns.every((col: TableShowColumns) => col.visible) : Object.values(props.columns).every((col) => (col as TableShowColumns).visible),
+  get: () => Object.values(columnsMap.value).every((col) => col.visible),
   set: () => {}
 })
-const isIndeterminate = computed(() => Array.isArray(props.columns) ? props.columns.some((col: TableShowColumns) => col.visible) && !isChecked.value : Object.values(props.columns).some((col) => (col as TableShowColumns).visible) && !isChecked.value)
-const transferData = computed(() => Array.isArray(props.columns) ? props.columns.map((item: TableShowColumns, index: number) => ({ key: index, label: item.label })) : Object.keys(props.columns).map((key, index) => ({ key: index, label: props.columns[key].label })))
+const isIndeterminate = computed(() => Object.values(columnsMap.value).some((col) => col.visible) && !isChecked.value)
+const transferData = computed(() => Object.keys(columnsMap.value).map((key, index) => ({ key: index, label: columnsMap.value[key].label })))
 
 // 搜索
-const { proxy } = getCurrentInstance()!
+const proxy = getCurrentInstance()!.proxy as any
 function toggleSearch(): void {
   let el: HTMLElement | null = proxy!.$el
   let formEl: HTMLElement | null = null
@@ -139,17 +154,10 @@ function refresh(): void {
 }
 
 // 右侧列表元素变化
-function dataChange(data: number[]): void {
-  if (Array.isArray(props.columns)) {
-    for (let item in props.columns) {
-      const key = props.columns[item].key
-      props.columns[item].visible = !data.includes(parseInt(key))
-    }
-  } else {
-    Object.keys(props.columns).forEach((key, index) => {
-      props.columns[key].visible = !data.includes(index)
-    })
-  }
+function dataChange(data: Array<string | number>): void {
+  Object.keys(columnsMap.value).forEach((key, index) => {
+    columnsMap.value[key].visible = !data.includes(index)
+  })
   saveStorage()
 }
 
@@ -163,44 +171,26 @@ if (props.storageKey) {
   try {
     const saved = cache.local.getJSON(props.storageKey)
     if (saved && typeof saved === 'object') {
-      if (Array.isArray(props.columns)) {
-        props.columns.forEach((col: TableShowColumns, index: number) => {
-          if (saved[index] !== undefined) col.visible = saved[index]
-        })
-      } else {
-        Object.keys(props.columns).forEach(key => {
-          if (saved[key] !== undefined) props.columns[key].visible = saved[key]
-        })
-      }
+      Object.keys(columnsMap.value).forEach(key => {
+        if (saved[key] !== undefined) columnsMap.value[key].visible = saved[key]
+      })
     }
   } catch (e) {}
 }
 if (props.showColumnsType == "transfer") {
   // transfer穿梭显隐列初始默认隐藏列
-  if (Array.isArray(props.columns)) {
-    for (let item in props.columns) {
-      if (props.columns[item].visible === false) {
-        value.value.push(parseInt(item))
-      }
+  Object.keys(columnsMap.value).forEach((key, index) => {
+    if (columnsMap.value[key].visible === false) {
+      value.value.push(index)
     }
-  } else {
-    Object.keys(props.columns).forEach((key, index) => {
-      if (props.columns[key].visible === false) {
-        value.value.push(index)
-      }
-    })
-  }
+  })
 }
 
 // 单勾选
-function checkboxChange(event: boolean, key: string): void {
-  if (Array.isArray(props.columns)) {
-    const col = props.columns.filter((item: any) => item.key == key)[0]
-    if (col) {
-      col.visible = event
-    }
-  } else {
-    props.columns[key].visible = event
+function checkboxChange(event: string | number | boolean, key: string | number): void {
+  const col = columnsMap.value[String(key)]
+  if (col) {
+    col.visible = Boolean(event)
   }
   saveStorage()
 }
@@ -208,11 +198,7 @@ function checkboxChange(event: boolean, key: string): void {
 // 切换全选/反选
 function toggleCheckAll(): void {
   const newValue = !isChecked.value
-  if (Array.isArray(props.columns)) {
-    props.columns.forEach((col: TableShowColumns) => (col.visible = newValue))
-  } else {
-    Object.values(props.columns).forEach((col) => ((col as TableShowColumns).visible = newValue))
-  }
+  Object.values(columnsMap.value).forEach((col) => { col.visible = newValue })
   saveStorage()
 }
 
@@ -220,12 +206,8 @@ function toggleCheckAll(): void {
 function saveStorage(): void {
   if (!props.storageKey) return
   try {
-    let state: { [key: string]: boolean } = {}
-    if (Array.isArray(props.columns)) {
-      props.columns.forEach((col: TableShowColumns, index: number) => { state[index] = col.visible })
-    } else {
-      Object.keys(props.columns).forEach(key => { state[key] = props.columns[key].visible })
-    }
+    const state: { [key: string]: boolean } = {}
+    Object.keys(columnsMap.value).forEach(key => { state[key] = columnsMap.value[key].visible })
     cache.local.setJSON(props.storageKey, state)
   } catch (e) {}
 }

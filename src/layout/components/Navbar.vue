@@ -73,6 +73,8 @@ import useAppStore from '@/store/modules/app'
 import useUserStore from '@/store/modules/user'
 import useLockStore from '@/store/modules/lock'
 import useSettingsStore from '@/store/modules/settings'
+import usePermissionStore from '@/store/modules/permission'
+import useTagsViewStore from '@/store/modules/tagsView'
 import HeaderNotice from './HeaderNotice/index.vue'
 
 const route = useRoute()
@@ -107,7 +109,12 @@ function logout(): void {
     type: 'warning'
   }).then(() => {
     userStore.logOut().then(() => {
-      location.href = '/#/login'
+      usePermissionStore().$reset()
+      useTagsViewStore().$reset()
+      sessionStorage.clear()
+      location.replace('/#/login')
+      // 重新加载以销毁旧动态路由与组件内存状态，避免共享电脑上的数据残留。
+      location.reload()
     })
   }).catch(() => { })
 }

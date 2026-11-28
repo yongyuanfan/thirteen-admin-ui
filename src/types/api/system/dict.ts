@@ -52,7 +52,7 @@ export interface SysDictData extends BaseEntity {
   /** 样式属性 */
   cssClass?: string;
   /** 表格字典样式 */
-  listClass?: string;
+  listClass?: 'default' | 'primary' | 'success' | 'warning' | 'info' | 'danger';
   /** 字典排序 */
   dictSort?: number;
   /** 是否默认（Y是 N否） */

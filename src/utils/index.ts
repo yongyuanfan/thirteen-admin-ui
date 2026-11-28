@@ -143,15 +143,7 @@ export function param2Obj(url: string): Record<string, string> {
   return obj
 }
 
-/**
- * @param val
- * @returns {string}
- */
-export function html2Text(val: string): string {
-  const div = document.createElement('div')
-  div.innerHTML = val
-  return div.textContent || div.innerText || ''
-}
+
 
 /**
  * Merges two objects, giving the last one precedence

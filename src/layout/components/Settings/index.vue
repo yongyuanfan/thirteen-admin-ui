@@ -141,7 +141,7 @@ import useSettingsStore from '@/store/modules/settings'
 import usePermissionStore from '@/store/modules/permission'
 import { handleThemeStyle } from '@/utils/theme'
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const appStore = useAppStore()
 const settingsStore = useSettingsStore()
 const permissionStore = usePermissionStore()
@@ -159,12 +159,14 @@ function dynamicTitleChange(): void {
   useSettingsStore().setTitle(useSettingsStore().title)
 }
 
-function tagsViewPersistChange(val: boolean): void {
-  settingsStore.tagsViewPersist = val
-  tagsViewPersist.value = val
+function tagsViewPersistChange(val: string | number | boolean): void {
+  const enabled = Boolean(val)
+  settingsStore.tagsViewPersist = enabled
+  tagsViewPersist.value = enabled
 }
 
-function themeChange(val: string): void {
+function themeChange(val: string | null): void {
+  if (!val) return
   settingsStore.theme = val
   handleThemeStyle(val)
 }
@@ -226,7 +228,7 @@ function saveSetting(): void {
       window.location.reload()
     }, 1000)
   } else {
-    setTimeout(proxy.$modal.closeLoading(), 1000)
+    setTimeout(() => proxy.$modal.closeLoading(), 1000)
   }
 }
 

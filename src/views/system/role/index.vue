@@ -65,7 +65,7 @@
                plain
                :icon="resolveIcon('pencil')"
                :disabled="single"
-               @click="handleUpdate"
+               @click="handleUpdate()"
                v-hasPermi="['system:role:edit']"
             >修改</el-button>
          </el-col>
@@ -75,7 +75,7 @@
                plain
                :icon="resolveIcon('trash-2')"
                :disabled="multiple"
-               @click="handleDelete"
+               @click="handleDelete()"
                v-hasPermi="['system:role:remove']"
             >删除</el-button>
          </el-col>
@@ -214,7 +214,7 @@
                   ></el-option>
                </el-select>
             </el-form-item>
-            <el-form-item label="数据权限" v-show="form.dataScope == 2">
+            <el-form-item label="数据权限" v-show="form.dataScope == '2'">
                <el-checkbox v-model="deptExpand" @change="handleCheckedTreeExpand($event, 'dept')">展开/折叠</el-checkbox>
                <el-checkbox v-model="deptNodeAll" @change="handleCheckedTreeNodeAll($event, 'dept')">全选/全不选</el-checkbox>
                <el-checkbox v-model="form.deptCheckStrictly" @change="handleCheckedTreeConnect($event, 'dept')">父子联动</el-checkbox>
@@ -250,7 +250,7 @@ import type { RoleDeptTreeResult } from '@/types/api/system/role'
 import type { RoleMenuTreeselectResult } from '@/types/api/system/menu'
 
 const router = useRouter()
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const { sys_normal_disable } = useDict("sys_normal_disable")
 
 const roleList = ref<SysRole[]>([])
@@ -301,12 +301,18 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data)
 
 /** 查询角色列表 */
+let listRequestSeq = 0
+
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   listRole(proxy.addDateRange(queryParams.value, dateRange.value)).then(response => {
     roleList.value = response.rows
     total.value = response.total
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 
@@ -382,7 +388,7 @@ function handleAuthUser(row: SysRole) {
 /** 查询菜单树结构 */
 function getMenuTreeselect() {
   menuTreeselect().then(response => {
-    menuOptions.value = response.data
+    menuOptions.value = response.data ?? []
   })
 }
 
@@ -468,35 +474,38 @@ function getDeptTree(roleId: number) { Promise<RoleDeptTreeResult>
 }
 
 /** 树权限（展开/折叠）*/
-function handleCheckedTreeExpand(value: boolean, type: string) {
+function handleCheckedTreeExpand(value: string | number | boolean, type: string) {
+  const expanded = Boolean(value)
   if (type == "menu") {
     let treeList = menuOptions.value
     for (let i = 0; i < treeList.length; i++) {
-      menuRef.value.store.nodesMap[treeList[i].id].expanded = value
+      menuRef.value.store.nodesMap[treeList[i].id!].expanded = expanded
     }
   } else if (type == "dept") {
     let treeList = deptOptions.value
     for (let i = 0; i < treeList.length; i++) {
-      deptRef.value.store.nodesMap[treeList[i].id].expanded = value
+      deptRef.value.store.nodesMap[treeList[i].id!].expanded = expanded
     }
   }
 }
 
 /** 树权限（全选/全不选） */
-function handleCheckedTreeNodeAll(value: boolean, type: string) {
+function handleCheckedTreeNodeAll(value: string | number | boolean, type: string) {
+  const checked = Boolean(value)
   if (type == "menu") {
-    menuRef.value.setCheckedNodes(value ? menuOptions.value : [])
+    menuRef.value.setCheckedNodes(checked ? menuOptions.value : [])
   } else if (type == "dept") {
-    deptRef.value.setCheckedNodes(value ? deptOptions.value : [])
+    deptRef.value.setCheckedNodes(checked ? deptOptions.value : [])
   }
 }
 
 /** 树权限（父子联动） */
-function handleCheckedTreeConnect(value: boolean, type: string) {
+function handleCheckedTreeConnect(value: string | number | boolean, type: string) {
+  const checked = Boolean(value)
   if (type == "menu") {
-    form.value.menuCheckStrictly = value ? true : false
+    form.value.menuCheckStrictly = checked ? true : false
   } else if (type == "dept") {
-    form.value.deptCheckStrictly = value ? true : false
+    form.value.deptCheckStrictly = checked ? true : false
   }
 }
 

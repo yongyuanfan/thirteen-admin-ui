@@ -31,4 +31,8 @@ export interface SysJobLog extends BaseEntity {
   exceptionInfo?: string;
   /** 状态（0正常 1失败） */
   status?: '0' | '1';
+  /** 开始时间 */
+  startTime?: string;
+  /** 结束时间 */
+  endTime?: string;
 }

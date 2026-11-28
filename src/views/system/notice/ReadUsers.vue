@@ -50,7 +50,7 @@ import { listNoticeReadUsers } from "@/api/system/notice"
 import { resolveIcon } from '@/components/Icon/resolve'
 import type { NoticeReadUser, NoticeReadUserQueryParams, SysNotice } from "@/types/api/system/notice"
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 
 const visible = ref(false)
 const loading = ref(false)

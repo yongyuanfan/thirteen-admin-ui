@@ -29,7 +29,7 @@
     <!-- 文件列表 -->
     <transition-group ref="uploadFileList" class="upload-file-list el-upload-list el-upload-list--text" name="el-fade-in-linear" tag="ul">
       <li :key="file.uid" class="el-upload-list__item ele-upload-list__item-content" v-for="(file, index) in fileList">
-        <el-link :href="`${baseUrl}${file.url}`" underline="never" target="_blank">
+        <el-link :href="`${baseUrl}${file.url}`" underline="never" target="_blank" rel="noopener noreferrer">
           <span class="el-icon-document"> {{ getFileName(file.name) }} </span>
         </el-link>
         <div class="ele-upload-list__item-content-action">
@@ -94,13 +94,13 @@ const props = defineProps({
   }
 })
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const emit = defineEmits()
 const number = ref(0)
 const uploadList = ref<UploadFileItem[]>([])
 const baseUrl = import.meta.env.VITE_APP_BASE_API
 const uploadFileUrl = ref(import.meta.env.VITE_APP_BASE_API + props.action) // 上传文件服务器地址
-const headers = ref({ Authorization: "Bearer " + getToken() })
+const headers = computed(() => ({ Authorization: 'Bearer ' + (getToken() || '') }))
 const fileList = ref<UploadFileItem[]>([])
 const showTip = computed(
   () => props.isShowTip && (props.fileType || props.fileSize)
@@ -110,7 +110,7 @@ watch(() => props.modelValue, (val: any) => {
   if (val) {
     let temp = 1
     // 首先将值转为数组
-    const list = Array.isArray(val) ? val : props.modelValue.split(',')
+    const list = Array.isArray(val) ? val : (props.modelValue as string).split(',')
     // 然后将数组转为对象数组
     fileList.value = list.map((item: any) => {
       if (typeof item === "string") {
@@ -219,13 +219,15 @@ function listToString(list: UploadFileItem[], separator?: string): string {
   return strs != '' ? strs.substr(0, strs.length - 1) : ''
 }
 
+let sortableInstance: Sortable | null = null
+
 // 初始化拖拽排序
 onMounted(() => {
   if (props.drag && !props.disabled) {
     nextTick(() => {
       const element = proxy.$refs.uploadFileList?.$el || proxy.$refs.uploadFileList as HTMLElement
       if (element) {
-        Sortable.create(element, {
+        sortableInstance = Sortable.create(element, {
           ghostClass: 'file-upload-darg',
           onEnd: (evt) => {
             const movedItem = fileList.value.splice(evt.oldIndex, 1)[0]
@@ -236,6 +238,11 @@ onMounted(() => {
       }
     })
   }
+})
+
+onBeforeUnmount(() => {
+  sortableInstance?.destroy()
+  sortableInstance = null
 })
 </script>
 <style scoped lang="scss">

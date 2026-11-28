@@ -5,6 +5,8 @@
       style="width: 100%; height: 100%"
       :src="src"
       ref="iframeRef"
+      sandbox="allow-scripts allow-forms allow-popups"
+      referrerpolicy="no-referrer"
       frameborder="no"
     ></iframe>
   </div>

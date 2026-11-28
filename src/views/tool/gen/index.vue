@@ -42,7 +42,7 @@
           plain
           :icon="resolveIcon('download')"
           :disabled="multiple"
-          @click="handleGenTable"
+          @click="handleGenTable()"
           v-hasPermi="['tool:gen:code']"
         >生成</el-button>
       </el-col>
@@ -70,7 +70,7 @@
           plain
           :icon="resolveIcon('pencil')"
           :disabled="single"
-          @click="handleEditTable"
+          @click="handleEditTable()"
           v-hasPermi="['tool:gen:edit']"
         >修改</el-button>
       </el-col>
@@ -80,7 +80,7 @@
           plain
           :icon="resolveIcon('trash-2')"
           :disabled="multiple"
-          @click="handleDelete"
+          @click="handleDelete()"
           v-hasPermi="['tool:gen:remove']"
         >删除</el-button>
       </el-col>
@@ -152,7 +152,7 @@ import createTable from "./createTable.vue"
 import type { GenTable, GenQueryParams } from '@/types/api/tool/gen'
 
 const route = useRoute()
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 
 const tableList = ref<GenTable[]>([])
 const loading = ref<boolean>(true)
@@ -164,7 +164,7 @@ const total = ref<number>(0)
 const tableNames = ref<string[]>([])
 const dateRange = ref<string[]>([])
 const uniqueId = ref<string>("")
-const defaultSort = ref({ prop: "createdAt", order: "descending" })
+const defaultSort = ref<{ prop: string; order: 'ascending' | 'descending' }>({ prop: "createdAt", order: "descending" })
 
 const data = reactive({
   queryParams: {
@@ -174,7 +174,7 @@ const data = reactive({
     tableComment: undefined,
     orderByColumn: defaultSort.value.prop,
     isAsc: defaultSort.value.order
-  } as GenQueryParams,
+  } as GenQueryParams & { pageNum: number; pageSize: number },
   preview: {
     open: false,
     title: "代码预览",
@@ -188,7 +188,7 @@ const { queryParams, preview } = toRefs(data)
 onActivated(() => {
   const time = route.query.t
   if (time != null && time != uniqueId.value) {
-    uniqueId.value = time
+    uniqueId.value = String(time)
     queryParams.value.pageNum = Number(route.query.pageNum)
     dateRange.value = []
     proxy.resetForm("queryForm")
@@ -197,12 +197,18 @@ onActivated(() => {
 })
 
 /** 查询表集合 */
+let listRequestSeq = 0
+
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   listTable(proxy.addDateRange(queryParams.value, dateRange.value)).then(response => {
     tableList.value = response.rows
     total.value = response.total
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 
@@ -213,13 +219,13 @@ function handleQuery() {
 }
 
 /** 生成代码操作 */
-function handleGenTable(row: GenTable) {
-  const tbNames = row.tableName || tableNames.value
+function handleGenTable(row?: GenTable) {
+  const tbNames = row?.tableName || tableNames.value
   if (tbNames == "") {
     proxy.$modal.msgError("请选择要生成的数据")
     return
   }
-  if (row.genType === "1") {
+  if (row?.genType === "1") {
     genCode(row.tableName!).then(() => {
       proxy.$modal.msgSuccess("成功生成到自定义路径：" + row.genPath)
     })
@@ -273,8 +279,8 @@ function copyTextSuccess() {
 
 // 多选框选中数据
 function handleSelectionChange(selection: GenTable[]) {
-  ids.value = selection.map(item => item.tableId)
-  tableNames.value = selection.map(item => item.tableName)
+  ids.value = selection.map(item => item.tableId!)
+  tableNames.value = selection.map(item => item.tableName!)
   single.value = selection.length != 1
   multiple.value = !selection.length
 }

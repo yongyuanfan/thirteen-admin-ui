@@ -184,7 +184,7 @@ import { getServer } from '@/api/monitor/server'
 import type { ServerInfo } from '@/types'
 
 const server = ref<ServerInfo>({})
-const { proxy } = getCurrentInstance()!
+const proxy = getCurrentInstance()!.proxy as any
 
 function getList() {
   proxy.$modal.loading("正在加载服务监控数据，请稍候！")

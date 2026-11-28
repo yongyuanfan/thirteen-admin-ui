@@ -29,8 +29,12 @@ export interface GenTable extends BaseEntity {
   className?: string;
   /** 使用的模板（crud单表操作 tree树表操作 sub主子表操作） */
   tplCategory?: 'crud' | 'tree' | 'sub'
-  /** 前端类型（element-ui模版 element-plus模版） */
-  tplWebType?: 'element-ui' | 'element-plus'
+  /** 前端类型（element-ui模版 element-plus模版 element-plus-typescript 模版） */
+  tplWebType?: 'element-ui' | 'element-plus' | 'element-plus-typescript'
+  /** 表单列数 */
+  formColNum?: number
+  /** 是否生成详情页 */
+  view?: boolean
   /** 生成包路径 */
   packageName?: string;
   /** 生成模块名 */

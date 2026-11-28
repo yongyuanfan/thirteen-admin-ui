@@ -68,18 +68,29 @@
 import { getCache } from '@/api/monitor/cache'
 import * as echarts from 'echarts'
 
-const cache = ref([])
-const commandstats = ref(null)
-const usedmemory = ref(null)
-const { proxy } = getCurrentInstance()
+interface CacheMonitorData {
+  info: Record<string, any>
+  dbSize: number
+  commandStats: any[]
+}
+
+const cache = ref<CacheMonitorData>({ info: {}, dbSize: 0, commandStats: [] })
+const commandstats = ref<HTMLDivElement | null>(null)
+const usedmemory = ref<HTMLDivElement | null>(null)
+const proxy = getCurrentInstance()!.proxy as any
+let chartInstances: echarts.ECharts[] = []
+let resizeHandler: (() => void) | null = null
 
 function getList(): void {
   proxy.$modal.loading("正在加载缓存监控数据，请稍候！")
   getCache().then(response => {
-    proxy.$modal.closeLoading()
     cache.value = response.data!
+    chartInstances.forEach(instance => instance.dispose())
+    chartInstances = []
+    if (!commandstats.value || !usedmemory.value) return
 
-    const commandstatsIntance = echarts.init(commandstats.value!, "macarons")
+    const commandstatsIntance = echarts.init(commandstats.value, "macarons")
+    chartInstances.push(commandstatsIntance)
     commandstatsIntance.setOption({
       tooltip: {
         trigger: "item",
@@ -98,7 +109,8 @@ function getList(): void {
         }
       ]
     })
-    const usedmemoryInstance = echarts.init(usedmemory.value!, "macarons")
+    const usedmemoryInstance = echarts.init(usedmemory.value, "macarons")
+    chartInstances.push(usedmemoryInstance)
     usedmemoryInstance.setOption({
       tooltip: {
         formatter: "{b} <br/>{a} : " + cache.value!.info.used_memory_human
@@ -121,12 +133,25 @@ function getList(): void {
         }
       ]
     })
-    window.addEventListener("resize", () => {
-      commandstatsIntance.resize()
-      usedmemoryInstance.resize()
-    })
+    if (resizeHandler) {
+      window.removeEventListener("resize", resizeHandler)
+    }
+    resizeHandler = () => {
+      chartInstances.forEach(instance => instance.resize())
+    }
+    window.addEventListener("resize", resizeHandler)
+  }).catch((error) => {
+    console.error('[cache monitor]', error)
+  }).finally(() => {
+    proxy.$modal.closeLoading()
   })
 }
+
+onBeforeUnmount(() => {
+  if (resizeHandler) window.removeEventListener('resize', resizeHandler)
+  chartInstances.forEach(instance => instance.dispose())
+  chartInstances = []
+})
 
 getList()
 </script>

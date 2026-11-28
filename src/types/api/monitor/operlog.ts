@@ -53,6 +53,6 @@ export interface SysOperLog extends BaseEntity {
   operTime?: Date;
   /** 消耗时间 */
   costTime?: number;
-  /** 状态（0正常 1异常） */
-  status?: '0' | '1';
+  /** 状态（0正常 1异常），后端为 int */
+  status?: number;
 }

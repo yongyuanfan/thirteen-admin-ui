@@ -169,7 +169,7 @@ interface CacheForm {
   cacheValue?: string
 }
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 
 const cacheNames = ref<CacheName[]>([])
 const cacheKeys = ref<string[]>([])
@@ -179,12 +179,19 @@ const subLoading = ref<boolean>(false)
 const nowCacheName = ref<string>("")
 const tableHeight = ref<number>(window.innerHeight - 200)
 
+let cacheNamesRequestSeq = 0
+let cacheKeysRequestSeq = 0
+
 /** 查询缓存名称列表 */
 function getCacheNames(): void {
+  const requestSeq = ++cacheNamesRequestSeq
   loading.value = true
   listCacheName().then(response => {
-    cacheNames.value = response.data!
-    loading.value = false
+    cacheNames.value = (response.data ?? []).map((item: SysCache) => ({ ...item, cacheName: item.cacheName ?? '' }))
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === cacheNamesRequestSeq) {
+      loading.value = false
+    }
   })
 }
 
@@ -204,15 +211,19 @@ function handleClearCacheName(row: SysCache): void {
 
 /** 查询缓存键名列表 */
 function getCacheKeys(row?: SysCache): void {
-  const cacheName = row !== undefined ? row.cacheName : nowCacheName.value
+  const cacheName = row?.cacheName ?? nowCacheName.value
   if (cacheName === "") {
     return
   }
+  const requestSeq = ++cacheKeysRequestSeq
   subLoading.value = true
   listCacheKey(cacheName).then(response => {
     cacheKeys.value = response.data!
-    subLoading.value = false
     nowCacheName.value = cacheName
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === cacheKeysRequestSeq) {
+      subLoading.value = false
+    }
   })
 }
 

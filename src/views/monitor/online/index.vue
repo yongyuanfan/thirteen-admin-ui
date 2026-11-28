@@ -61,7 +61,7 @@
 import { forceLogout, list as initData } from "@/api/monitor/online"
 import type { SysUserOnline, OnlineQueryParams } from '@/types/api/monitor/online'
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 
 const onlineList = ref<SysUserOnline[]>([])
 const loading = ref<boolean>(true)
@@ -74,13 +74,19 @@ const queryParams = ref<OnlineQueryParams>({
   userName: undefined
 })
 
+let listRequestSeq = 0
+
 /** 查询登录日志列表 */
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   initData(queryParams.value).then(response => {
     onlineList.value = response.rows
     total.value = response.total
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 

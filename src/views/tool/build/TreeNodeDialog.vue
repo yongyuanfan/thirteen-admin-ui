@@ -32,9 +32,15 @@
   </div>
 </template>
 <script setup lang="ts">
-const open = defineModel()
-const emit = defineEmits(['confirm'])
-const formData = ref({
+const open = defineModel<boolean>({ default: false })
+const emit = defineEmits(['commit'])
+interface TreeNodeFormData {
+  id?: number
+  label?: string
+  value?: string | number
+}
+
+const formData = ref<TreeNodeFormData>({
   label: undefined,
   value: undefined
 })

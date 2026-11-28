@@ -52,7 +52,7 @@
                plain
                :icon="resolveIcon('pencil')"
                :disabled="single"
-               @click="handleUpdate"
+               @click="handleUpdate()"
                v-hasPermi="['monitor:job:edit']"
             >修改</el-button>
          </el-col>
@@ -62,7 +62,7 @@
                plain
                :icon="resolveIcon('trash-2')"
                :disabled="multiple"
-               @click="handleDelete"
+               @click="handleDelete()"
                v-hasPermi="['monitor:job:remove']"
             >删除</el-button>
          </el-col>
@@ -80,7 +80,7 @@
                type="info"
                plain
                :icon="resolveIcon('settings-2')"
-               @click="handleJobLog"
+               @click="handleJobLog()"
                v-hasPermi="['monitor:job:query']"
             >日志</el-button>
          </el-col>
@@ -245,7 +245,7 @@ import { listJob, getJob, delJob, addJob, updateJob, runJob, changeJobStatus } f
 import type { JobQueryParams, SysJob } from '@/types/api/monitor/job'
 
 const router = useRouter()
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const { sys_job_group, sys_job_status } = useDict("sys_job_group", "sys_job_status")
 
 const jobList = ref<SysJob[]>([])
@@ -279,13 +279,19 @@ const data = reactive({
 
 const { queryParams, form, rules } = toRefs(data)
 
+let listRequestSeq = 0
+
 /** 查询定时任务列表 */
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   listJob(queryParams.value).then(response => {
     jobList.value = response.rows
     total.value = response.total
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 
@@ -370,8 +376,8 @@ function crontabFill(value: string) {
 }
 
 /** 任务日志列表查询 */
-function handleJobLog(row: SysJob) {
-  const jobId = row.jobId || 0
+function handleJobLog(row?: SysJob) {
+  const jobId = row?.jobId || 0
   router.push('/monitor/job-log/index/' + jobId)
 }
 

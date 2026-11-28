@@ -1,6 +1,14 @@
 const LOCK_KEY = 'screen-lock'
 const LOCK_PATH_KEY = 'screen-lock-path'
 
+function readLockFlag(): boolean {
+  try {
+    return JSON.parse(localStorage.getItem(LOCK_KEY) || 'false') === true
+  } catch {
+    return false
+  }
+}
+
 interface LockState {
   isLock: boolean
   lockPath: string
@@ -8,7 +16,7 @@ interface LockState {
 
 export const useLockStore = defineStore('lock', {
   state: (): LockState => ({
-    isLock: JSON.parse(localStorage.getItem(LOCK_KEY) || 'false'),
+    isLock: readLockFlag(),
     lockPath: localStorage.getItem(LOCK_PATH_KEY) || '/index'
   }),
   actions: {

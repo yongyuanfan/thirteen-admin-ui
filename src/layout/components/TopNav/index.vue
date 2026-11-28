@@ -6,7 +6,7 @@
     :ellipsis="false"
   >
     <template v-for="(item, index) in topMenus">
-      <el-menu-item :style="{'--theme': theme}" :index="item.path" :key="index" v-if="index < visibleNumber">
+      <el-menu-item :style="{'--theme': theme}" :index="item.path" :key="index" v-if="index < (visibleNumber ?? 0)">
         <Icon
         v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
         :name="item.meta.icon"/>
@@ -15,13 +15,13 @@
     </template>
 
     <!-- 顶部菜单超出数量折叠 -->
-    <el-sub-menu :style="{'--theme': theme}" index="more" v-if="topMenus.length > visibleNumber">
+    <el-sub-menu :style="{'--theme': theme}" index="more" v-if="topMenus.length > (visibleNumber ?? 0)">
       <template #title>更多菜单</template>
       <template v-for="(item, index) in topMenus">
         <el-menu-item
           :index="item.path"
           :key="index"
-          v-if="index >= visibleNumber">
+          v-if="index >= (visibleNumber ?? 0)">
         <Icon
           v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
           :name="item.meta.icon"/>
@@ -58,7 +58,7 @@ const theme = computed(() => settingsStore.theme)
 const routers = computed(() => permissionStore.topbarRouters)
 
 // 顶部显示菜单
-const topMenus = computed(() => {
+const topMenus = computed<any[]>(() => {
   const topMenus: any[] = []
   routers.value.map((menu: any) => {
     if (menu.hidden !== true) {
@@ -74,7 +74,7 @@ const topMenus = computed(() => {
 })
 
 // 设置子路由
-const childrenMenus = computed(() => {
+const childrenMenus = computed<any[]>(() => {
   const childrenMenus: any[] = []
   routers.value.map((router: any) => {
     for (const item in router.children) {
@@ -91,7 +91,8 @@ const childrenMenus = computed(() => {
       childrenMenus.push(router.children[item])
     }
   })
-  return constantRoutes.concat(childrenMenus)
+  const result: any[] = constantRoutes.concat(childrenMenus)
+  return result
 })
 
 // 默认激活的菜单
@@ -122,7 +123,7 @@ function handleSelect(key: string, keyPath: string[]): void {
   const route = routers.value.find((item: any) => item.path === key)
   if (isHttp(key)) {
     // http(s):// 路径新窗口打开
-    window.open(key, "_blank")
+    window.open(key, "_blank", "noopener,noreferrer")
   } else if (!route || !route.children) {
     // 没有子路由路径内部打开
     const routeMenu = childrenMenus.value.find((item: any) => item.path === key)

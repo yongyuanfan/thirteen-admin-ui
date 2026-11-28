@@ -74,10 +74,13 @@
 </template>
 
 <script setup lang="ts">
+import type { PropType } from 'vue'
+import type { TreeKey, TreeNodeData, TreeOptionProps } from 'element-plus'
+
 const props = defineProps({
   // 树形数据
   treeData: {
-    type: Array,
+    type: Array as PropType<TreeNodeData[]>,
     default: () => []
   },
   // 标题
@@ -107,7 +110,7 @@ const props = defineProps({
   },
   // 树配置项
   treeProps: {
-    type: Object,
+    type: Object as PropType<TreeOptionProps>,
     default: () => ({
       children: "children",
       label: "label"
@@ -140,7 +143,7 @@ const props = defineProps({
   },
   // 默认展开的节点的key数组
   defaultExpandedKeys: {
-    type: Array,
+    type: Array as PropType<TreeKey[]>,
     default: () => []
   },
   // 默认宽度
@@ -358,8 +361,8 @@ const handleRefresh = (): void => {
 }
 
 // 节点点击事件
-const onNodeClick = (data: any, node: any, e: Event): void => {
-  emit('node-click', data, node, e)
+const onNodeClick = (data: any, node: any, _nodeInstance: any, evt: MouseEvent): void => {
+  emit('node-click', data, node, evt)
 }
 
 // 复选框选中事件
@@ -368,13 +371,13 @@ const onCheck = (data: any, checkedInfo: any): void => {
 }
 
 // 节点展开事件
-const onNodeExpand = (data: any, node: any, e: Event): void => {
-  emit('node-expand', data, node, e)
+const onNodeExpand = (data: any, node: any, nodeInstance: any): void => {
+  emit('node-expand', data, node, nodeInstance)
 }
 
 // 节点折叠事件
-const onNodeCollapse = (data: any, node: any, e: Event): void => {
-  emit('node-collapse', data, node, e)
+const onNodeCollapse = (data: any, node: any, nodeInstance: any): void => {
+  emit('node-collapse', data, node, nodeInstance)
 }
 
 const setCurrentKey = (key: string | number): void => {

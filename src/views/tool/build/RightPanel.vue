@@ -5,7 +5,7 @@
       <el-tab-pane label="表单属性" name="form" />
     </el-tabs>
     <div class="field-box">
-      <a class="document-link" target="_blank" :href="documentLink" title="查看组件文档">
+      <a class="document-link" target="_blank" rel="noopener noreferrer" :href="documentLink" title="查看组件文档">
         <Icon name="link" />
       </a>
       <el-scrollbar class="right-scrollbar">
@@ -453,7 +453,7 @@
         </el-form>
       </el-scrollbar>
     </div>
-    <icons-dialog v-model="iconsVisible" :current="activeData[currentIconModel]" @select="setIcon" />
+    <icons-dialog v-model="iconsVisible" :current="activeData[currentIconModel ?? '']" @select="setIcon" />
     <treeNode-dialog v-model="dialogVisible" @commit="addNode" />
 
   </div>
@@ -466,7 +466,7 @@ import IconsDialog from './IconsDialog.vue'
 import TreeNodeDialog from './TreeNodeDialog.vue'
 import { inputComponents, selectComponents } from '@/utils/generator/config'
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const dateTimeFormat: Record<string, string> = {
   date: 'YYYY-MM-DD',
   week: 'YYYY 第 ww 周',
@@ -485,10 +485,10 @@ const props = defineProps<{
 
 const data = reactive({
   currentTab: 'field',
-  currentNode: null,
+  currentNode: null as unknown[] | null,
   dialogVisible: false,
   iconsVisible: false,
-  currentIconModel: null,
+  currentIconModel: null as string | null,
   dateTypeOptions: [
     {
       label: '日(date)',
@@ -719,28 +719,28 @@ function setTimeValue(val: string, type?: string): void {
   props.activeData.format = val
 }
 
-function spanChange(val: number): void {
-  props.formConf.span = val
+function spanChange(val: number | number[]): void {
+  props.formConf.span = Array.isArray(val) ? val[0] : val
 }
 
-function multipleChange(val: boolean): void {
-  props.activeData.defaultValue = val ? [] : ''
+function multipleChange(val: string | number | boolean): void {
+  props.activeData.defaultValue = Boolean(val) ? [] : ''
 }
 
 function dateTypeChange(val: string): void {
   setTimeValue(dateTimeFormat[val], val)
 }
 
-function rangeChange(val: boolean): void {
-  props.activeData.defaultValue = val ? [props.activeData.min, props.activeData.max] : props.activeData.min
+function rangeChange(val: string | number | boolean): void {
+  props.activeData.defaultValue = Boolean(val) ? [props.activeData.min, props.activeData.max] : props.activeData.min
 }
 
-function rateTextChange(val: boolean): void {
-  if (val) props.activeData['show-score'] = false
+function rateTextChange(val: string | number | boolean): void {
+  if (Boolean(val)) props.activeData['show-score'] = false
 }
 
-function rateScoreChange(val: boolean): void {
-  if (val) props.activeData['show-text'] = false
+function rateScoreChange(val: string | number | boolean): void {
+  if (Boolean(val)) props.activeData['show-text'] = false
 }
 
 function colorFormatChange(val: string): void {

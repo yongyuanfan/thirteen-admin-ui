@@ -1,6 +1,6 @@
 import axios from 'axios'
-import { ElNotification , ElMessageBox, ElMessage, ElLoading } from 'element-plus'
-import { getToken, getRefreshToken, setAuthTokens, clearAuthTokens } from '@/utils/auth'
+import { ElNotification, ElMessage, ElLoading } from 'element-plus'
+import { getToken, setAuthTokens, clearAuthTokens, markLoggedOut } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { tansParams, blobValidate } from '@/utils/thirteen'
 import cache from '@/plugins/cache'
@@ -22,38 +22,36 @@ function notifyRefreshWaiters(token: string | null) {
 
 function isAuthExemptUrl(url?: string): boolean {
   if (!url) return false
-  return ['/login', '/refresh', '/logout', '/register', '/captchaImage'].some((p) => url.includes(p))
+  const path = url.split('?')[0]
+  return ['/login', '/refresh', '/logout', '/register', '/captchaImage'].includes(path)
 }
 
-function showRelogin() {
-  if (isRelogin.show) {
-    return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
+function forceLogout(message = '登录状态已过期，请重新登录') {
+  clearAuthTokens()
+  markLoggedOut()
+  try {
+    useUserStore().$reset()
+  } catch {
+    // store 尚未初始化时忽略
   }
-  isRelogin.show = true
-  ElMessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', {
-    confirmButtonText: '重新登录',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    useUserStore().logOut().then(() => {
-      isRelogin.show = false
-      location.href = '/#/login'
-    })
-  }).catch(() => {
-    isRelogin.show = false
-  })
-  return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
+  if (!isRelogin.show) {
+    isRelogin.show = true
+    ElMessage.warning(message)
+    location.replace('/#/login')
+    location.reload()
+  }
+  return Promise.reject(new Error(message))
 }
 
 /** 使用独立 axios，避免走业务拦截器造成循环 */
-function requestRefresh(refreshToken: string): Promise<LoginInfoResult> {
+function requestRefresh(): Promise<LoginInfoResult> {
   return axios.post(
     import.meta.env.VITE_APP_BASE_API + '/refresh',
-    { refreshToken },
-    { headers: { 'Content-Type': 'application/json;charset=utf-8' }, timeout: 10000 }
+    {},
+    { headers: { 'Content-Type': 'application/json;charset=utf-8' }, timeout: 10000, withCredentials: true }
   ).then((res: { data: LoginInfoResult }) => {
     const body = res.data
-    if (!body || body.code !== 200 || !body.token || !body.refreshToken) {
+    if (!body || body.code !== 200 || !body.token) {
       return Promise.reject(new Error(body?.msg || 'refresh failed'))
     }
     return body
@@ -71,17 +69,13 @@ export function ensureAccessToken(forceRefresh = false): Promise<string | null> 
   if (access && !forceRefresh) {
     return Promise.resolve(access)
   }
-  const rt = getRefreshToken()
-  if (!rt) {
-    return Promise.resolve(null)
-  }
   if (isRefreshing) {
     return new Promise((resolve) => {
       refreshWaitQueue.push((token) => resolve(token))
     })
   }
   isRefreshing = true
-  return requestRefresh(rt).then((data) => {
+  return requestRefresh().then((data) => {
     setAuthTokens(data.token, data.refreshToken, data.expiresIn, data.refreshExpiresIn)
     useUserStore().token = data.token
     isRefreshing = false
@@ -101,7 +95,9 @@ const service = axios.create({
   // axios中请求配置有baseURL选项，表示请求URL公共部分
   baseURL: import.meta.env.VITE_APP_BASE_API,
   // 超时
-  timeout: 10000
+  timeout: 10000,
+  // 携带服务端 HttpOnly refresh cookie
+  withCredentials: true
 })
 
 // request拦截器
@@ -117,10 +113,11 @@ service.interceptors.request.use((config: any) => {
   }
   // get请求映射params参数
   if (config.method === 'get' && config.params) {
-    let url = config.url + '?' + tansParams(config.params)
-    url = url.slice(0, -1)
+    const query = tansParams(config.params).replace(/&$/, '')
+    if (query) {
+      config.url += (config.url.includes('?') ? '&' : '?') + query
+    }
     config.params = {}
-    config.url = url
   }
   if (!isRepeatSubmit && (config.method === 'post' || config.method === 'put')) {
     const requestObj = {
@@ -153,7 +150,7 @@ service.interceptors.request.use((config: any) => {
   return config
 }, (error: any) => {
     console.log(error)
-    Promise.reject(error)
+    return Promise.reject(error)
 })
 
 // 响应拦截器
@@ -168,17 +165,21 @@ service.interceptors.response.use((res: any) => {
     }
     if (code === 401) {
       const config = res.config || {}
-      if (isAuthExemptUrl(config.url)) {
-        return showRelogin()
+      if (isAuthExemptUrl(config.url) || config._retry) {
+        return forceLogout()
       }
+      config._retry = true
       return ensureAccessToken(true).then((token) => {
         if (!token) {
-          return showRelogin()
+          return forceLogout()
         }
         config.headers = config.headers || {}
         config.headers['Authorization'] = 'Bearer ' + token
         return service(config)
       })
+    } else if (code === 403) {
+      ElMessage({ message: msg, type: 'warning' })
+      return Promise.reject(new Error(msg))
     } else if (code === 500) {
       ElMessage({ message: msg, type: 'error' })
       return Promise.reject(new Error(msg))
@@ -214,6 +215,7 @@ export function download(url: string, params: any, filename: string, config?: an
     transformRequest: [(params: any) => { return tansParams(params) }],
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     responseType: 'blob',
+    timeout: 120000,
     ...config
   }).then(async (data: any) => {
     const isBlob = blobValidate(data)

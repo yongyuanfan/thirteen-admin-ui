@@ -97,7 +97,7 @@ import { allocatedUserList, authUserCancel, authUserCancelAll } from "@/api/syst
 import type { SysUser, AuthUserQueryParams } from '@/types/api/system/user'
 
 const route = useRoute()
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const { sys_normal_disable } = useDict("sys_normal_disable")
 
 const userList = ref<SysUser[]>([])
@@ -110,18 +110,24 @@ const userIds = ref<number[]>([])
 const queryParams = reactive<AuthUserQueryParams>({
   pageNum: 1,
   pageSize: 10,
-  roleId: route.params.roleId,
+  roleId: Number(Array.isArray(route.params.roleId) ? route.params.roleId[0] : route.params.roleId) || undefined,
   userName: undefined,
   phonenumber: undefined,
 })
 
 /** 查询授权用户列表 */
+let listRequestSeq = 0
+
 function getList() {
+  const requestSeq = ++listRequestSeq
   loading.value = true
   allocatedUserList(queryParams).then(response => {
     userList.value = response.rows
     total.value = response.total
-    loading.value = false
+  }).catch(() => {}).finally(() => {
+    if (requestSeq === listRequestSeq) {
+      loading.value = false
+    }
   })
 }
 
@@ -157,7 +163,7 @@ function openSelectUser() {
 /** 取消授权按钮操作 */
 function cancelAuthUser(row: SysUser) {
   proxy.$modal.confirm('确认要取消该用户"' + row.userName + '"角色吗？').then(function () {
-    return authUserCancel({ userId: row.userId!, roleId: queryParams.roleId })
+    return authUserCancel({ userId: row.userId!, roleId: queryParams.roleId! })
   }).then(() => {
     getList()
     proxy.$modal.msgSuccess("取消授权成功")
@@ -169,7 +175,7 @@ function cancelAuthUserAll() {
   const roleId = queryParams.roleId
   const uIds = userIds.value.join(",")
   proxy.$modal.confirm("是否取消选中用户授权数据项?").then(function () {
-    return authUserCancelAll({ roleId: roleId, userIds: uIds })
+    return authUserCancelAll({ roleId: roleId!, userIds: uIds })
   }).then(() => {
     getList()
     proxy.$modal.msgSuccess("取消授权成功")

@@ -5,8 +5,8 @@ import type { SysUser } from './system/user'
 export interface LoginInfoResult extends AjaxResult {
   /** access 令牌 */
   token: string
-  /** refresh 令牌 */
-  refreshToken: string
+  /** refresh 令牌（新版本仅通过 HttpOnly Cookie 下发，响应体不再返回） */
+  refreshToken?: string
   /** access 有效秒数 */
   expiresIn?: number
   /** refresh 剩余有效秒数 */

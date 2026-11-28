@@ -85,7 +85,7 @@ import type { RegisterForm } from '@/types/api/login'
 const title = import.meta.env.VITE_APP_TITLE
 const footerContent = defaultSettings.footerContent
 const router = useRouter()
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 const { registerPwdValidator } = usePasswordRule()
 
 const registerForm = ref<RegisterForm>({
@@ -126,17 +126,17 @@ function handleRegister(): void {
       loading.value = true
       register(registerForm.value).then(() => {
         const username = registerForm.value.username
-        ElMessageBox.alert("<font color='red'>恭喜你，您的账号 " + username + " 注册成功！</font>", "系统提示", {
-          dangerouslyUseHTMLString: true,
+        ElMessageBox.alert(`恭喜你，您的账号 ${username} 注册成功！`, "系统提示", {
           type: "success",
         }).then(() => {
           router.push("/login")
         }).catch(() => {})
       }).catch(() => {
-        loading.value = false
         if (captchaEnabled) {
           getCode()
         }
+      }).finally(() => {
+        loading.value = false
       })
     }
   })

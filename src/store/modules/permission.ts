@@ -32,24 +32,23 @@ const usePermissionStore = defineStore(
       setSidebarRouters(routes: any[]) {
         this.sidebarRouters = routes
       },
-      generateRoutes(roles?: any[]): Promise<any[]> {
-        return new Promise(resolve => {
-          // 向后端请求路由数据
-          getRouters().then(res => {
-            const sdata = JSON.parse(JSON.stringify(res.data))
-            const rdata = JSON.parse(JSON.stringify(res.data))
-            const defaultData = JSON.parse(JSON.stringify(res.data))
-            const sidebarRoutes = filterAsyncRouter(sdata)
-            const rewriteRoutes = filterAsyncRouter(rdata, false, true)
-            const defaultRoutes = filterAsyncRouter(defaultData)
-            const asyncRoutes = filterDynamicRoutes(dynamicRoutes)
-            asyncRoutes.forEach(route => { router.addRoute(route) })
-            this.setRoutes(rewriteRoutes)
-            this.setSidebarRouters(constantRoutes.concat(sidebarRoutes))
-            this.setDefaultRoutes(sidebarRoutes)
-            this.setTopbarRoutes(defaultRoutes)
-            resolve(rewriteRoutes)
-          })
+      generateRoutes(_roles?: any[]): Promise<any[]> {
+        // 使用 async/await + 明确抛错，避免 /getRouters 失败时 Promise 永久 pending。
+        return getRouters().then(res => {
+          const data = Array.isArray(res.data) ? res.data : []
+          const sdata = JSON.parse(JSON.stringify(data))
+          const rdata = JSON.parse(JSON.stringify(data))
+          const defaultData = JSON.parse(JSON.stringify(data))
+          const sidebarRoutes = filterAsyncRouter(sdata)
+          const rewriteRoutes = filterAsyncRouter(rdata, false, true)
+          const defaultRoutes = filterAsyncRouter(defaultData)
+          const asyncRoutes = filterDynamicRoutes(dynamicRoutes)
+          asyncRoutes.forEach(route => { router.addRoute(route) })
+          this.setRoutes(rewriteRoutes)
+          this.setSidebarRouters(constantRoutes.concat(sidebarRoutes))
+          this.setDefaultRoutes(sidebarRoutes)
+          this.setTopbarRoutes(defaultRoutes)
+          return rewriteRoutes
         })
       }
     }
@@ -120,6 +119,10 @@ export const loadView = (view: string): any => {
     if (dir === view) {
       res = () => modules[path]()
     }
+  }
+  if (!res) {
+    console.warn(`[permission] 未找到路由组件: ${view}，已回退到 404 页面`)
+    return () => import('@/views/error/404.vue')
   }
   return res
 }

@@ -1,6 +1,6 @@
 <template>
   <el-dialog :title="title" v-model="visible" :width="width" append-to-body @close="handleClose">
-    <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="headers" :action="uploadUrl" :disabled="isUploading" :on-progress="handleProgress" :on-change="handleFileChange" :on-remove="handleFileRemove" :on-success="handleSuccess" :auto-upload="false" drag>
+    <el-upload ref="uploadRef" :limit="1" accept=".csv" :headers="headers" :action="uploadUrl" :disabled="isUploading" :on-progress="handleProgress" :on-change="handleFileChange" :on-remove="handleFileRemove" :on-success="handleSuccess" :on-error="handleError" :auto-upload="false" drag>
       <el-icon class="el-icon--upload"><upload-filled /></el-icon>
       <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
       <template #tip>
@@ -26,7 +26,7 @@
 import type {  AjaxResult } from '@/types/api/common'
 import { getToken } from '@/utils/auth'
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as any
 
 const props = defineProps({
   // 对话框标题
@@ -68,7 +68,7 @@ const visible = ref<boolean>(false)
 const selectedFile = ref<any>(null)
 const isUploading = ref<boolean>(false)
 const updateSupport = ref<boolean>(false)
-const headers = { Authorization: 'Bearer ' + getToken() }
+const headers = computed(() => ({ Authorization: 'Bearer ' + (getToken() || '') }))
 
 const uploadUrl = computed(() => {
   return import.meta.env.VITE_APP_BASE_API + props.action + '?updateSupport=' + (updateSupport.value ? 1 : 0)
@@ -120,15 +120,20 @@ function handleSuccess(response: AjaxResult) {
   isUploading.value = false
   selectedFile.value = null
   uploadRef.value?.clearFiles()
-  proxy.$alert("<div style='overflow:auto;overflow-x:hidden;max-height:70vh;padding:10px 20px 0;'>" + response.msg + '</div>', '导入结果', { dangerouslyUseHTMLString: true })
+  proxy.$alert(String(response.msg || '导入完成'), '导入结果', { type: 'info' })
   emit('success')
+}
+
+// 上传失败
+function handleError(): void {
+  isUploading.value = false
 }
 
 // 提交上传
 function handleSubmit() {
   const file = selectedFile.value
-  if (!file || file.length === 0 || !file.name.toLowerCase().endsWith('.xls') && !file.name.toLowerCase().endsWith('.xlsx')) {
-    proxy.$modal.msgError("请选择后缀为 “xls”或“xlsx”的文件。")
+  if (!file || file.length === 0 || !file.name.toLowerCase().endsWith('.csv')) {
+    proxy.$modal.msgError("请选择后缀为 “csv”的文件。")
     return
   }
   uploadRef.value.submit()

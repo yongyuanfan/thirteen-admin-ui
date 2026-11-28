@@ -1,4 +1,4 @@
-import type { SysRole } from './role'
+import type { SysRole, SysRoleWithFlag } from './role'
 import type { SysDept } from './dept'
 import type { SysPost } from './post'
 import type { PageDomain, AjaxResult, BaseEntity } from "../common";
@@ -48,6 +48,10 @@ export interface SysUser extends BaseEntity {
   password?: string;
   /** 账号状态（0正常 1停用） */
   status?: '0' | '1';
+  /** 最后登录IP */
+  loginIp?: string;
+  /** 最后登录时间 */
+  loginDate?: string;
   /** 部门对象 */
   dept?: SysDept;
   /** 角色对象 */
@@ -103,5 +107,5 @@ export interface UserAuthRoleResult extends AjaxResult {
   /** 用户信息 */
   user: SysUser
   /** 角色列表 */
-  roles: SysRole[]
+  roles: SysRoleWithFlag[]
 }
